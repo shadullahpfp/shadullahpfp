@@ -577,7 +577,328 @@ def run_phase3_gates():
     results.append(gate_6_verify_git())
     return results
 
+# ========== PHASE 4 GATES (restored below marker) ==========
+
+PHASE4_SVGS = PHASE3_SVGS + [f"project-{i}.svg" for i in range(1, 5)]
+
+# Full-width cards 2500..150000 bytes, project cards 1800..150000
+PHASE4_SIZE_RANGES = {
+    "hero.svg": (2500, 150000),
+    "timeline.svg": (2500, 150000),
+    "telemetry.svg": (2500, 150000),
+    "stack.svg": (2500, 150000),
+    "activity.svg": (2500, 150000),
+    "project-1.svg": (1800, 150000),
+    "project-2.svg": (1800, 150000),
+    "project-3.svg": (1800, 150000),
+    "project-4.svg": (1800, 150000),
+}
+
+def check_phase4_svg_set():
+    """Phase 4 Gate 1: both theme dirs contain EXACTLY the 9 expected SVGs."""
+    ok = True
+    for theme_dir in ["dist/dark", "dist/light"]:
+        full_dir = PROJECT_ROOT / theme_dir
+        if not full_dir.exists():
+            print(f"  Missing directory: {theme_dir}")
+            ok = False
+            continue
+        svg_files = [f.name for f in full_dir.glob("*.svg")]
+        if sorted(svg_files) != sorted(PHASE4_SVGS):
+            print(f"  {theme_dir} expected 9 SVGs {sorted(PHASE4_SVGS)}, found: {sorted(svg_files)}")
+            ok = False
+    return ok
+
+def gate_1_scope_phase4():
+    """Gate 1: Scope Guard (Phase 4)"""
+    print("\n=== Gate 1: Scope Guard ===")
+    workflow_ok = check_workflow_files()
+
+    readme_path = PROJECT_ROOT / "README.md"
+    preview_path = PROJECT_ROOT / "preview.html"
+    readme_ok = readme_path.exists() and readme_path.stat().st_size > 0
+    preview_ok = preview_path.exists() and preview_path.stat().st_size > 0
+    if not readme_ok:
+        print("  README.md missing or empty")
+    if not preview_ok:
+        print("  preview.html missing or empty")
+
+    svg_ok = check_phase4_svg_set()
+    passed = workflow_ok and readme_ok and preview_ok and svg_ok
+    return print_gate("1 - Scope Guard", passed)
+
+def gate_2_git_tracking():
+    """Gate 2: Git Tracking & .gitignore Guard"""
+    print("\n=== Gate 2: Git Tracking & .gitignore Guard ===")
+    ok = True
+
+    # dist/ must NOT be ignored (check-ignore exits 0 when path IS ignored)
+    result = subprocess.run(
+        ["git", "check-ignore", "dist/dark/hero.svg"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10
+    )
+    if result.returncode == 0:
+        print("  dist/dark/hero.svg IS git-ignored (must be tracked)")
+        ok = False
+
+    # data/profile-data.json must BE ignored
+    result = subprocess.run(
+        ["git", "check-ignore", "data/profile-data.json"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10
+    )
+    if result.returncode != 0:
+        print("  data/profile-data.json is NOT git-ignored (must be ignored)")
+        ok = False
+
+    # With --verify-git, all 18 SVGs must be tracked
+    if VERIFY_GIT_MODE:
+        result = subprocess.run(
+            ["git", "ls-files", "dist/"],
+            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10
+        )
+        tracked = set(result.stdout.strip().splitlines())
+        missing = []
+        for theme in ["dark", "light"]:
+            for svg_name in PHASE4_SVGS:
+                rel = f"dist/{theme}/{svg_name}"
+                if rel not in tracked:
+                    missing.append(rel)
+        if missing:
+            print(f"  SVGs not tracked in git: {missing}")
+            ok = False
+        else:
+            print("  All 18 SVGs tracked in git")
+
+    return print_gate("2 - Git Tracking & .gitignore Guard", ok)
+
+def scan_legacy_denylist_phase4():
+    """Gate 3: scan config/, scripts/, dist/, README.md, preview.html, data file"""
+    denylist = ["secureorbit", "belzo"]
+    scan_dirs = [
+        PROJECT_ROOT / "config",
+        PROJECT_ROOT / "scripts",
+        PROJECT_ROOT / "dist",
+    ]
+
+    for scan_dir in scan_dirs:
+        if not scan_dir.exists():
+            continue
+        for file_path in scan_dir.rglob("*"):
+            if file_path.is_file() and file_path.suffix in ['.mjs', '.js', '.json', '.py', '.md', '.txt', '.svg', '.html']:
+                if file_path.name == "gate_check.py":
+                    continue
+                try:
+                    content = file_path.read_text().lower()
+                    if file_path.name in ["profile.config.mjs", "fetch-data.mjs"]:
+                        lines = content.split('\n')
+                        filtered = []
+                        for l in lines:
+                            if 'excludedrepos' in l.lower():
+                                continue
+                            stripped = l.strip()
+                            if stripped.startswith('//') and ('secureorbit' in l or 'belzo' in l):
+                                continue
+                            filtered.append(l)
+                        content = '\n'.join(filtered)
+                    for term in denylist:
+                        if term in content:
+                            print(f"  Found forbidden term '{term}' in {file_path.relative_to(PROJECT_ROOT)}")
+                            return False
+                except Exception:
+                    continue
+
+    for extra in [PROJECT_ROOT / "README.md", PROJECT_ROOT / "preview.html", DATA_FILE]:
+        if extra.exists():
+            try:
+                content = extra.read_text().lower()
+                for term in denylist:
+                    if term in content:
+                        print(f"  Found forbidden term '{term}' in {extra.relative_to(PROJECT_ROOT)}")
+                        return False
+            except Exception:
+                pass
+    return True
+
+def gate_3_denylist_phase4():
+    """Gate 3: Legacy Denylist Audit (Phase 4)"""
+    print("\n=== Gate 3: Legacy Denylist Audit ===")
+    return print_gate("3 - Legacy Denylist Audit", scan_legacy_denylist_phase4())
+
+def audit_svg_phase4(svg_path):
+    """Phase 4 Gate 4 per-file audit with size range by card type."""
+    if not svg_path.exists():
+        print(f"  File not found: {svg_path}")
+        return False
+    content = svg_path.read_text()
+
+    lo, hi = PHASE4_SIZE_RANGES.get(svg_path.name, (2500, 150000))
+    size = svg_path.stat().st_size
+    if not (lo < size < hi):
+        print(f"  {svg_path.name}: size {size} not in ({lo}, {hi})")
+        return False
+
+    if "@keyframes" not in content:
+        print(f"  {svg_path.name}: missing @keyframes")
+        return False
+
+    forbidden = ["<script", "javascript:", "<foreignobject", "@import", "undefined", "nan", "null"]
+    content_lower = content.lower()
+    for pattern in forbidden:
+        if pattern in content_lower:
+            print(f"  {svg_path.name}: forbidden pattern '{pattern}'")
+            return False
+
+    stripped = re.sub(r'https?://www\.w3\.org/2000/svg', '', content)
+    if "http://" in stripped or "https://" in stripped:
+        print(f"  {svg_path.name}: external URL found")
+        return False
+
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError as e:
+        print(f"  {svg_path.name}: invalid XML: {e}")
+        return False
+    if not root.tag.endswith("}svg") and root.tag != "svg":
+        print(f"  {svg_path.name}: root not <svg>: {root.tag}")
+        return False
+    if "viewBox" not in root.attrib:
+        print(f"  {svg_path.name}: missing viewBox")
+        return False
+    return True
+
+def snapshot_svg_bytes():
+    """Return {relpath: sha256} for all 18 dist SVGs."""
+    import hashlib
+    snapshot = {}
+    for theme in ["dark", "light"]:
+        for svg_name in PHASE4_SVGS:
+            path = PROJECT_ROOT / "dist" / theme / svg_name
+            if path.exists():
+                snapshot[f"{theme}/{svg_name}"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return snapshot
+
+def gate_4_pipeline_audit_phase4():
+    """Gate 4: Full pipeline + deterministic rebuild + 18-SVG audit"""
+    print("\n=== Gate 4: Full Pipeline & 18-SVG Audit ===")
+
+    for label, cmd_args in [("npm run fetch", ["run", "fetch"]), ("npm run build:all", ["run", "build:all"])]:
+        print(f"  Running: {label}")
+        result = subprocess.run(
+            ["npm"] + cmd_args,
+            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=180
+        )
+        if result.returncode != 0:
+            print(f"  {label} failed with code {result.returncode}")
+            if result.stderr:
+                print(f"  stderr: {result.stderr.strip()[:800]}")
+            return print_gate("4 - Full Pipeline & 18-SVG Audit", False)
+
+    # Determinism: second build:all must be byte-identical
+    before = snapshot_svg_bytes()
+    print("  Running: npm run build:all (determinism check)")
+    result = subprocess.run(
+        ["npm", "run", "build:all"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=180
+    )
+    if result.returncode != 0:
+        print("  second build:all failed")
+        return print_gate("4 - Full Pipeline & 18-SVG Audit", False)
+    after = snapshot_svg_bytes()
+    if before != after:
+        changed = [k for k in before if before[k] != after.get(k)]
+        print(f"  Non-deterministic output detected in: {changed[:5]}")
+        return print_gate("4 - Full Pipeline & 18-SVG Audit", False)
+    print("  Determinism verified: byte-identical rebuild")
+
+    # Audit all 18 SVGs
+    all_ok = True
+    for svg_name in PHASE4_SVGS:
+        dark_path = PROJECT_ROOT / "dist" / "dark" / svg_name
+        light_path = PROJECT_ROOT / "dist" / "light" / svg_name
+        dark_ok = audit_svg_phase4(dark_path)
+        light_ok = audit_svg_phase4(light_path)
+        try:
+            distinct = dark_path.read_text() != light_path.read_text()
+            if not distinct:
+                print(f"  {svg_name}: dark == light (no theme distinction)")
+        except Exception:
+            distinct = False
+        if not (dark_ok and light_ok and distinct):
+            all_ok = False
+            print(f"  -> {svg_name} FAILED")
+    if not all_ok:
+        return print_gate("4 - Full Pipeline & 18-SVG Audit", False)
+    return print_gate("4 - Full Pipeline & 18-SVG Audit", True)
+
+def gate_5_readme_audit():
+    """Gate 5: README clickability, asset paths & privacy"""
+    print("\n=== Gate 5: README Clickability, Asset Path & Privacy Audit ===")
+    readme_path = PROJECT_ROOT / "README.md"
+    if not readme_path.exists():
+        print("  README.md missing")
+        return print_gate("5 - README & Privacy Audit", False)
+    readme = readme_path.read_text()
+    ok = True
+
+    # 9 card pairs referenced
+    for svg_name in PHASE4_SVGS:
+        dark_ref = f"./dist/dark/{svg_name}"
+        light_ref = f"./dist/light/{svg_name}"
+        if dark_ref not in readme or light_ref not in readme:
+            print(f"  README missing reference to {svg_name}")
+            ok = False
+    if "<picture>" not in readme:
+        print("  README missing <picture> blocks")
+        ok = False
+    dark_count = readme.count("prefers-color-scheme: dark")
+    light_count = readme.count("prefers-color-scheme: light")
+    if dark_count < 9 or light_count < 9:
+        print(f"  prefers-color-scheme coverage insufficient (dark: {dark_count}, light: {light_count})")
+        ok = False
+
+    # Every ./dist/...svg path referenced must exist on disk
+    for ref in re.findall(r'\./dist/[A-Za-z0-9/_.\-]+\.svg', readme):
+        target = PROJECT_ROOT / ref
+        if not target.exists():
+            print(f"  README references missing file: {ref}")
+            ok = False
+
+    # All 4 project cards must be inside <a href="https://github.com/..."> links
+    link_count = len(re.findall(
+        r'<a href="https://github\.com/[^"]+"[^>]*>\s*<picture>[\s\S]*?project-\d\.svg[\s\S]*?</picture>\s*</a>',
+        readme
+    ))
+    if link_count < 4:
+        print(f"  Only {link_count}/4 project cards wrapped in GitHub links")
+        ok = False
+
+    # No dead placeholder links or undefined values
+    if re.search(r'href="#"', readme):
+        print("  README contains dead href='#' links")
+        ok = False
+    if "undefined" in readme:
+        print("  README contains 'undefined'")
+        ok = False
+
+    # Secrets scan on tracked files
+    if not scan_for_secrets():
+        ok = False
+
+    return print_gate("5 - README & Privacy Audit", ok)
+
+def run_phase4_gates():
+    """Run all Phase 4 gates"""
+    results = []
+    results.append(gate_1_scope_phase4())
+    results.append(gate_2_git_tracking())
+    results.append(gate_3_denylist_phase4())
+    results.append(gate_4_pipeline_audit_phase4())
+    results.append(gate_5_readme_audit())
+    results.append(gate_6_verify_git())
+    return results
+
 # ========== PHASE 2 GATES ==========
+
 
 def check_svg_files_phase2():
     """Phase 2 Gate 1: Verify ONLY hero.svg exists in dist/dark/ and dist/light/"""
@@ -849,12 +1170,16 @@ def run_phase2_gates():
     
     return results
 
+VERIFY_GIT_MODE = False
+
 def main():
     parser = argparse.ArgumentParser(description="Gate Check Script")
-    parser.add_argument("--phase", type=int, default=1, help="Phase number (1, 2 or 3)")
+    parser.add_argument("--phase", type=int, default=1, help="Phase number (1, 2, 3 or 4)")
     parser.add_argument("--verify-git", action="store_true", help="Run git verification gate")
     parser.add_argument("--skip-live", action="store_true", help="Skip live fetch gate")
     args = parser.parse_args()
+    global VERIFY_GIT_MODE
+    VERIFY_GIT_MODE = args.verify_git
     
     print("=" * 50)
     print(f"PHASE {args.phase} GATE CHECK")
@@ -866,6 +1191,8 @@ def main():
         results = run_phase2_gates()
     elif args.phase == 3:
         results = run_phase3_gates()
+    elif args.phase == 4:
+        results = run_phase4_gates()
     else:
         print(f"Unknown phase: {args.phase}")
         sys.exit(1)

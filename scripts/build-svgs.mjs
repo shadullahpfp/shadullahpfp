@@ -16,7 +16,8 @@ const GENERATORS = [
   'gen-timeline.mjs',
   'gen-telemetry.mjs',
   'gen-stack.mjs',
-  'gen-activity.mjs'
+  'gen-activity.mjs',
+  'gen-projects.mjs'
 ];
 
 let failed = false;

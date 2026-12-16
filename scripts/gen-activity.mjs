@@ -20,10 +20,10 @@ const W = 840;
 const H = 215;
 const HEADER_H = 38;
 
-const CELL = 13;
+const CELL = 12;
 const GAP = 3;
 const STEP = CELL + GAP;
-const GRID_X = 24;
+const GRID_X = 20;
 const GRID_Y = 52;
 const COLS = 53;
 
@@ -137,8 +137,8 @@ function generateActivitySVG(theme, data) {
   <line class="brd" x1="0" y1="${HEADER_H}" x2="${W}" y2="${HEADER_H}"/>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="none" class="brd"/>
   <text class="mono" x="20" y="24" font-size="12.5"><tspan class="acc">//</tspan><tspan class="txt"> 52-WEEK CONTRIBUTION WAVE</tspan></text>
-  <text class="mono acc" x="786" y="24" font-size="10" text-anchor="end">CURRENT STREAK: ${current}d</text>
-  <text class="mono mut" x="672" y="24" font-size="10" text-anchor="end">LONGEST: ${longest}d</text>
+  <text class="mono acc" x="796" y="24" font-size="10" text-anchor="end">CURRENT STREAK: ${current}d</text>
+  <text class="mono mut" x="666" y="24" font-size="10" text-anchor="end">LONGEST: ${longest}d</text>
   <text class="mono mut" x="556" y="24" font-size="10" text-anchor="end">TOTAL: ${totalFmt}</text>
   <g class="grid">
   ${cells}

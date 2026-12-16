@@ -98,8 +98,8 @@ function buildRow(m, i, t) {
     <text class="${hashClass}" x="72" y="${cy + 4}" font-size="11"${hashFontWeight}>${escapeXml(hash)}</text>
     <rect class="pillBox" x="126" y="${cy - 9}" width="58" height="18" rx="9"/>
     <text class="mono mut" x="155" y="${cy + 3.5}" font-size="10" text-anchor="middle">${date}</text>
-    <text class="sans txt" x="204" y="${cy - 2}" font-size="13" font-weight="600">${escapeXml(truncate(title, 52))}</text>
-    <text class="sans mut" x="204" y="${cy + 15}" font-size="11">${escapeXml(truncate(subtitle, 64))}</text>
+    <text class="sans txt" x="204" y="${cy - 2}" font-size="13" font-weight="600">${escapeXml(truncate(title, 38))}</text>
+    <text class="sans mut" x="204" y="${cy + 15}" font-size="11">${escapeXml(truncate(subtitle, 44))}</text>
   </g>`;
 }
 
@@ -140,7 +140,7 @@ function generateTimelineSVG(theme) {
   <rect x="728" y="11" width="92" height="20" rx="10" fill="none" stroke="${t.accent}" stroke-opacity="0.55"/>
   <text class="mono acc" x="774" y="25" font-size="10" text-anchor="middle">HEAD -&gt; main</text>
   <line class="rail" x1="${RAIL_X}" y1="58" x2="${RAIL_X}" y2="248"/>
-  <path class="branch" d="M ${RAIL_X} 111 C 68 111, 68 69, ${RAIL_X} 69"/>
+  <path class="branch" d="M ${RAIL_X} 111 C 78 111, 78 69, ${RAIL_X} 69"/>
   <text class="mono mut" x="74" y="94" font-size="9" opacity="0.8">feature/b-tech-26</text>
   ${rows.join('\n  ')}
 </svg>`;

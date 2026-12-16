@@ -71,8 +71,8 @@ function generateRadarPattern() {
 function generateHeroSVG(theme, data) {
   const t = getTheme(theme);
   
-  const latestRepo = truncate(data?.latestActivity?.latestRepo || 'shadullahpfp', 25);
-  const latestCommit = truncate(data?.latestActivity?.latestCommitMessage || 'Initial commit', 45);
+  const latestRepo = truncate(data?.latestActivity?.latestRepo || 'shadullahpfp', 14);
+  const latestCommit = truncate(data?.latestActivity?.latestCommitMessage || 'Initial commit', 32);
   const totalRepos = data?.profile?.publicRepos || 0;
   const streak = data?.stats?.currentStreak || 0;
   const topLang = data?.languages?.[0]?.name || 'TypeScript';
@@ -120,8 +120,8 @@ function generateHeroSVG(theme, data) {
       <rect x="0" y="0" width="380" height="28" class="card" rx="6" ry="6"/>
       <circle cx="14" cy="14" r="6" class="accent" style="animation: pulse 2s infinite;"/>
       <text x="26" y="18" class="text monospace" font-size="12">&#x25CF; ONLINE // TELEMETRY ACTIVE</text>
-      <text x="320" y="18" class="muted" font-size="12">DELHI, IN</text>
-      <text x="380" y="18" class="muted" font-size="12">@${latestRepo}</text>
+      <text x="220" y="18" class="muted" font-size="12">DELHI, IN</text>
+      <text x="374" y="18" class="muted" font-size="12" text-anchor="end">@${latestRepo}</text>
     </g>
     
     <!-- Hero Typography -->
@@ -147,7 +147,7 @@ function generateHeroSVG(theme, data) {
       <rect x="98" y="4" width="88" height="20" class="bg" rx="3" ry="3"/>
       <text x="104" y="18" class="text monospace" font-size="11">STREAK: ${streak}d</text>
       <rect x="192" y="4" width="92" height="20" class="bg" rx="3" ry="3"/>
-      <text x="198" y="18" class="text monospace" font-size="11">TOP LANG: ${topLang}</text>
+      <text x="198" y="18" class="text monospace" font-size="11">LANG: ${escapeXml(truncate(topLang, 6))}</text>
       <rect x="286" y="4" width="84" height="20" class="bg" rx="3" ry="3"/>
       <text x="292" y="18" class="text monospace" font-size="11">STATUS: ACTIVE</text>
     </g>

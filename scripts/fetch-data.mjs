@@ -11,6 +11,11 @@ import { join } from 'path';
 const MOCK_MODE = process.argv.includes('--mock');
 const OUTPUT_PATH = join(process.cwd(), 'data', 'profile-data.json');
 
+// Deterministic anchor: UTC date string of this run (stable within a day),
+// used for fallback timestamps so builds stay reproducible.
+const TODAY_KEY = new Date().toISOString().split('T')[0];
+const FALLBACK_PUSH_AT = `${TODAY_KEY}T10:30:00Z`;
+
 // Recent fallback projects
 const recentFallbackProjects = [
   {
@@ -105,29 +110,52 @@ const mockData = {
   ]
 };
 
-function generateContributions() {
+// Deterministic PRNG (mulberry32) seeded from username + UTC date so
+// consecutive runs of npm run fetch produce byte-identical fallback data.
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateContributions(username = 'shadullahpfp') {
   const contributions = [];
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - 364);
-  
-  for (let i = 0; i < 365; i++) {
-    const date = new Date(startDate);
-    date.setDate(startDate.getDate() + i);
-    
-    const dayOfWeek = date.getDay();
+  const rand = mulberry32(hashSeed(`${username}:${new Date().toISOString().split('T')[0]}`));
+  const now = new Date();
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  for (let i = 364; i >= 0; i--) {
+    const date = new Date(end);
+    date.setUTCDate(end.getUTCDate() - i);
+
+    const dayOfWeek = date.getUTCDay();
     // Weekends have fewer contributions
     const baseCount = dayOfWeek === 0 || dayOfWeek === 6 ? 0.5 : 1;
-    // Random variation
-    const count = Math.floor(baseCount + Math.random() * 3);
+    // Deterministic seeded variation (no Math.random)
+    const count = Math.floor(baseCount + rand() * 3);
     const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 10 ? 3 : 4;
-    
+
     contributions.push({
       date: date.toISOString().split('T')[0],
       count,
       level
     });
   }
-  
+
   return contributions;
 }
 
@@ -246,7 +274,7 @@ function processGraphQLResponse(user) {
     latestActivity: {
       latestRepo: user.login,
       latestCommitMessage: "",
-      latestPushedAt: new Date().toISOString(),
+      latestPushedAt: FALLBACK_PUSH_AT,
       branch: "main"
     },
     languages: mockData.languages,
@@ -318,7 +346,7 @@ function processRestResponse(profile, reposRes, commitsRes, username) {
     latestActivity: {
       latestRepo: latestRepo.name || username,
       latestCommitMessage: latestRepo.description || 'Initial project setup',
-      latestPushedAt: latestRepo.pushed_at || new Date().toISOString(),
+      latestPushedAt: latestRepo.pushed_at || FALLBACK_PUSH_AT,
       branch: 'main'
     },
     languages: mockData.languages,
