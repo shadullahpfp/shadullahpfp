@@ -6,7 +6,8 @@
   "scripts": {
     "fetch": "node scripts/fetch-data.mjs",
     "fetch:mock": "node scripts/fetch-data.mjs --mock",
-    "build:hero": "node scripts/gen-hero.mjs"
+    "build:hero": "node scripts/gen-hero.mjs",
+    "build:svgs": "node scripts/build-svgs.mjs"
   },
   "dependencies": {
     "jimp": "^0.22.0"
