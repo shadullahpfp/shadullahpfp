@@ -1,0 +1,19 @@
+{
+  "name": "shadullahpfp",
+  "version": "1.0.0",
+  "description": "Profile page for Mohammad Shadullah - Full-Stack, AI & Cyber Security Engineer",
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:mock": "node scripts/fetch-data.mjs --mock"
+  },
+  "keywords": [
+    "profile",
+    "developer",
+    "portfolio",
+    "cybersecurity",
+    "ai"
+  ],
+  "author": "Mohammad Shadullah",
+  "license": "ISC"
+}
