@@ -11,6 +11,30 @@ import { join } from 'path';
 const MOCK_MODE = process.argv.includes('--mock');
 const OUTPUT_PATH = join(process.cwd(), 'data', 'profile-data.json');
 
+// Recent fallback projects
+const recentFallbackProjects = [
+  {
+    title: "local-clipper",
+    url: "https://github.com/shadullahpfp/local-clipper",
+    description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)"
+  },
+  {
+    title: "instagram-auto-dm",
+    url: "https://github.com/shadullahpfp/instagram-auto-dm",
+    description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase, Vitest)"
+  },
+  {
+    title: "droplist",
+    url: "https://droplist.space",
+    description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL, Docker)"
+  },
+  {
+    title: "verelli",
+    url: "https://verelli.app",
+    description: "Modern Full-Stack Web Application (Next.js, TypeScript)"
+  }
+];
+
 // Mock data for testing
 const mockData = {
   profile: {
@@ -47,36 +71,36 @@ const mockData = {
   contributions52w: generateContributions(),
   featuredRepos: [
     {
-      title: "SecureOrbit",
-      url: "https://secureorbit.online",
-      description: "AI Cybersecurity & Web Vulnerability Scanning SaaS",
+      title: "local-clipper",
+      url: "https://github.com/shadullahpfp/local-clipper",
+      description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)",
       stars: 89,
       language: "Python",
       languageColor: "#3572A5"
     },
     {
-      title: "DropList",
-      url: "https://droplist.space",
-      description: "AI E-commerce Catalog & Dropshipping Automation",
+      title: "instagram-auto-dm",
+      url: "https://github.com/shadullahpfp/instagram-auto-dm",
+      description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase, Vitest)",
       stars: 56,
       language: "TypeScript",
       languageColor: "#2b7489"
     },
     {
-      title: "Belzo",
-      url: "https://belzo-app",
-      description: "Full-Stack Mobile App with React Native, Expo & Supabase",
+      title: "droplist",
+      url: "https://droplist.space",
+      description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL, Docker)",
       stars: 34,
-      language: "JavaScript",
-      languageColor: "#f1e05a"
-    },
-    {
-      title: "local-clipper",
-      url: "https://github.com/shadullahpfp/local-clipper",
-      description: "Instagram Auto-DM Engine",
-      stars: 28,
       language: "Python",
       languageColor: "#3572A5"
+    },
+    {
+      title: "verelli",
+      url: "https://verelli.app",
+      description: "Modern Full-Stack Web Application (Next.js, TypeScript)",
+      stars: 28,
+      language: "TypeScript",
+      languageColor: "#2b7489"
     }
   ]
 };
@@ -105,6 +129,22 @@ function generateContributions() {
   }
   
   return contributions;
+}
+
+// Excluded repos from Phase 1 (legacy projects)
+const excludedRepos = ['shadullahpfp', 'secureorbit', 'belzo', 'belzo-app'];
+
+/**
+ * Filter out excluded repos from a list
+ */
+function filterExcludedRepos(repos) {
+  return repos.filter(repo => {
+    const name = repo.name ? repo.name.toLowerCase() : '';
+    const fullName = repo.full_name ? repo.full_name.toLowerCase() : '';
+    return !excludedRepos.some(excluded => 
+      name.includes(excluded) || fullName.includes(excluded)
+    );
+  });
 }
 
 async function fetchFromGitHub() {
@@ -220,6 +260,44 @@ function processRestResponse(profile, reposRes, commitsRes, username) {
   const profileData = profile.status === 'fulfilled' && profile.value.ok ? profile.value : {};
   const reposData = reposRes.status === 'fulfilled' && reposRes.value.ok ? reposRes.value : [];
   
+  // Filter out excluded repos
+  const filteredRepos = filterExcludedRepos(reposData);
+  
+  // Get the 4 most recently pushed repos
+  const sortedRepos = filteredRepos
+    .sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0))
+    .slice(0, 4);
+  
+  // Merge with fallback if needed
+  let featuredRepos = sortedRepos.map(repo => ({
+    title: repo.name,
+    url: repo.html_url || repo.url,
+    description: repo.description || recentFallbackProjects.find(p => p.title === repo.name)?.description || 'Project',
+    stars: repo.stargazers_count || 0,
+    language: repo.language,
+    languageColor: '#000000'
+  }));
+  
+  // Fill remaining slots from fallback
+  while (featuredRepos.length < 4) {
+    const remaining = recentFallbackProjects.filter(p => 
+      !featuredRepos.some(fr => fr.title === p.title)
+    );
+    if (remaining.length === 0) break;
+    
+    featuredRepos.push({
+      title: remaining[0].title,
+      url: remaining[0].url,
+      description: remaining[0].description,
+      stars: 0,
+      language: 'TypeScript',
+      languageColor: '#2b7489'
+    });
+  }
+  
+  // Get latest activity
+  const latestRepo = reposData[0] || {};
+  
   return {
     profile: {
       login: profileData.login || username,
@@ -238,15 +316,15 @@ function processRestResponse(profile, reposRes, commitsRes, username) {
       longestStreak: 0
     },
     latestActivity: {
-      latestRepo: profileData.name || username,
-      latestCommitMessage: '',
-      latestPushedAt: profileData.updated_at || new Date().toISOString(),
+      latestRepo: latestRepo.name || username,
+      latestCommitMessage: latestRepo.description || 'Initial project setup',
+      latestPushedAt: latestRepo.pushed_at || new Date().toISOString(),
       branch: 'main'
     },
     languages: mockData.languages,
     velocity30d: mockData.velocity30d,
     contributions52w: generateContributions(),
-    featuredRepos: mockData.featuredRepos
+    featuredRepos
   };
 }
 

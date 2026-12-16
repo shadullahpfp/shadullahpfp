@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gate Check Script for Phase 1 Verification
+Gate Check Script for Phase 1 & 2 Verification
 Strict hard assertions for loop engineering build
 """
 
@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -20,8 +21,10 @@ def print_gate(gate_name, passed):
     print(f"[{status}] Gate {gate_name}")
     return passed
 
-def check_svg_files():
-    """Gate 1: Verify no .svg files exist in dist/dark/ or dist/light/"""
+# ========== PHASE 1 GATES ==========
+
+def check_svg_files_phase1():
+    """Phase 1 Gate 1: Verify no .svg files exist in dist/dark/ or dist/light/"""
     dark_dir = PROJECT_ROOT / "dist" / "dark"
     light_dir = PROJECT_ROOT / "dist" / "light"
     
@@ -52,7 +55,6 @@ def check_workflow_files():
 def check_readme_untouched():
     """Gate 1: Verify README.md has NOT been modified compared to initial commit"""
     try:
-        # Get the initial commit's README content
         result = subprocess.run(
             ["git", "show", "origin/main:README.md"],
             cwd=PROJECT_ROOT,
@@ -70,13 +72,13 @@ def check_readme_untouched():
         return True
     except Exception as e:
         print(f"  Warning: Could not verify README (git error: {e})")
-        return True  # Allow if we can't verify
+        return True
 
-def gate_1_scope():
-    """Gate 1: Scope Guard"""
+def gate_1_scope_phase1():
+    """Gate 1: Scope Guard (Phase 1)"""
     print("\n=== Gate 1: Scope Guard ===")
     
-    svg_ok = check_svg_files()
+    svg_ok = check_svg_files_phase1()
     workflow_ok = check_workflow_files()
     readme_ok = check_readme_untouched()
     
@@ -139,7 +141,6 @@ def gate_2_scaffold():
     files_ok = check_required_files()
     gitkeep_ok = check_gitkeep_files()
     
-    # Check package.json has valid JSON
     try:
         pkg = json.loads((PROJECT_ROOT / "package.json").read_text())
         if pkg.get("type") != "module":
@@ -152,7 +153,6 @@ def gate_2_scaffold():
         print(f"  Invalid JSON in package.json: {e}")
         return False
     
-    # Check config file has exports
     config_content = (PROJECT_ROOT / "config/profile.config.mjs").read_text()
     if "export" not in config_content:
         print("  config/profile.config.mjs missing exports")
@@ -181,7 +181,6 @@ def validate_profile_data(data):
             print(f"  Missing key: {key}")
             return False
     
-    # Check profile keys
     profile_keys = ["login", "name", "bio", "followers", "following", "publicRepos"]
     for key in profile_keys:
         if key not in data.get("profile", {}):
@@ -191,7 +190,6 @@ def validate_profile_data(data):
             print(f"  None value in profile.{key}")
             return False
     
-    # Check stats keys
     stats_keys = ["totalCommits", "totalPRs", "totalIssues", "totalStars", "currentStreak", "longestStreak"]
     for key in stats_keys:
         if key not in data.get("stats", {}):
@@ -201,27 +199,22 @@ def validate_profile_data(data):
             print(f"  None value in stats.{key}")
             return False
     
-    # Check velocity30d is exactly 30
     if len(data.get("velocity30d", [])) != 30:
         print(f"  velocity30d length: {len(data.get('velocity30d', []))}, expected 30")
         return False
     
-    # Check contributions52w is >= 364
     if len(data.get("contributions52w", [])) < 364:
         print(f"  contributions52w length: {len(data.get('contributions52w', []))}, expected >= 364")
         return False
     
-    # Check featuredRepos is 4
     if len(data.get("featuredRepos", [])) != 4:
         print(f"  featuredRepos length: {len(data.get('featuredRepos', []))}, expected 4")
         return False
     
-    # Check languages is >= 4
     if len(data.get("languages", [])) < 4:
         print(f"  languages length: {len(data.get('languages', []))}, expected >= 4")
         return False
     
-    # Check for NaN/undefined values
     def check_no_nan_undefined(obj, path=""):
         if isinstance(obj, dict):
             for k, v in obj.items():
@@ -308,13 +301,10 @@ def scan_for_secrets():
         (r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', 'Email address'),
     ]
     
-    # Files to scan
     scan_paths = list(PROJECT_ROOT.rglob("*"))
-    # Filter to tracked files (not in .gitignore)
     ignore_dirs = ['.git', 'node_modules', '__pycache__']
     
     for scan_path in scan_paths:
-        # Skip directories
         if any(ignore in str(scan_path) for ignore in ignore_dirs):
             continue
         
@@ -326,10 +316,8 @@ def scan_for_secrets():
                 for pattern, desc in patterns:
                     matches = re.findall(pattern, content, re.IGNORECASE)
                     if matches:
-                        # Filter out placeholder/demo values
                         for match in matches:
                             if 'shadullah' not in match.lower() and 'example' not in match.lower() and '#' not in str(relative_path):
-                                # Check if it's a real email (not placeholder)
                                 if '@' in match and not match.startswith('#'):
                                     print(f"  Potential secret in {relative_path}: {desc}")
                                     return False
@@ -351,7 +339,6 @@ def gate_6_verify_git():
     """Gate 6: --verify-git"""
     print("\n=== Gate 6: Git Verification ===")
     
-    # Check git status is clean
     result = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=PROJECT_ROOT,
@@ -369,7 +356,6 @@ def gate_6_verify_git():
         print(f"  Changes: {result.stdout.strip()}")
         return False
     
-    # Check current branch is main
     result = subprocess.run(
         ["git", "rev-parse", "--abbrev-ref", "HEAD"],
         cwd=PROJECT_ROOT,
@@ -382,7 +368,6 @@ def gate_6_verify_git():
         print(f"  Not on main branch: {result.stdout.strip()}")
         return False
     
-    # Check HEAD equals origin/main
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"],
         cwd=PROJECT_ROOT,
@@ -417,44 +402,287 @@ def gate_6_verify_git():
     
     return print_gate("6 - Git Verification", True)
 
+# ========== PHASE 2 GATES ==========
+
+def check_svg_files_phase2():
+    """Phase 2 Gate 1: Verify ONLY hero.svg exists in dist/dark/ and dist/light/"""
+    dark_dir = PROJECT_ROOT / "dist" / "dark"
+    light_dir = PROJECT_ROOT / "dist" / "light"
+    
+    if dark_dir.exists():
+        svg_files = list(dark_dir.glob("*.svg"))
+        if len(svg_files) != 1 or svg_files[0].name != "hero.svg":
+            print(f"  Expected only hero.svg in dist/dark/, found: {[f.name for f in svg_files]}")
+            return False
+    
+    if light_dir.exists():
+        svg_files = list(light_dir.glob("*.svg"))
+        if len(svg_files) != 1 or svg_files[0].name != "hero.svg":
+            print(f"  Expected only hero.svg in dist/light/, found: {[f.name for f in svg_files]}")
+            return False
+    
+    return True
+
+def gate_1_scope_phase2():
+    """Gate 1: Scope Guard (Phase 2)"""
+    print("\n=== Gate 1: Scope Guard ===")
+    
+    workflow_ok = check_workflow_files()
+    readme_ok = check_readme_untouched()
+    svg_ok = check_svg_files_phase2()
+    
+    passed = workflow_ok and readme_ok and svg_ok
+    return print_gate("1 - Scope Guard", passed)
+
+def scan_legacy_denylist():
+    """Gate 2: Scan for secureorbit or belzo (case-insensitive)"""
+    denylist = ["secureorbit", "belzo"]
+    scan_dirs = [
+        PROJECT_ROOT / "config",
+        PROJECT_ROOT / "scripts",
+        PROJECT_ROOT / "dist",
+    ]
+    
+    for scan_dir in scan_dirs:
+        if not scan_dir.exists():
+            continue
+        for file_path in scan_dir.rglob("*"):
+            if file_path.is_file() and file_path.suffix in ['.mjs', '.js', '.json', '.py', '.md', '.txt']:
+                # Skip gate_check.py itself
+                if file_path.name == "gate_check.py":
+                    continue
+                try:
+                    content = file_path.read_text().lower()
+                    
+                    # For config/profile.config.mjs and scripts/fetch-data.mjs, skip lines containing excludedRepos
+                    if file_path.name in ["profile.config.mjs", "fetch-data.mjs"]:
+                        lines = content.split('\n')
+                        filtered_lines = [l for l in lines if 'excludedrepos' not in l.lower()]
+                        content = '\n'.join(filtered_lines)
+                    
+                    for term in denylist:
+                        if term in content:
+                            print(f"  Found forbidden term '{term}' in {file_path.relative_to(PROJECT_ROOT)}")
+                            return False
+                except Exception as e:
+                    continue
+    
+    # Also scan profile-data.json
+    if DATA_FILE.exists():
+        try:
+            content = DATA_FILE.read_text().lower()
+            for term in denylist:
+                if term in content:
+                    print(f"  Found forbidden term '{term}' in {DATA_FILE.relative_to(PROJECT_ROOT)}")
+                    return False
+        except Exception as e:
+            pass
+    
+    return True
+
+def gate_2_legacy_denylist():
+    """Gate 2: Legacy Denylist Audit"""
+    print("\n=== Gate 2: Legacy Denylist Audit ===")
+    
+    passed = scan_legacy_denylist()
+    return print_gate("2 - Legacy Denylist Audit", passed)
+
+def gate_3_recent_data_pipeline():
+    """Gate 3: Recent Data Pipeline"""
+    print("\n=== Gate 3: Recent Data Pipeline ===")
+    
+    print("  Running: npm run fetch")
+    result = subprocess.run(
+        ["npm", "run", "fetch"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60
+    )
+    
+    if result.returncode != 0:
+        print(f"  npm run fetch failed with code {result.returncode}")
+        print(f"  stderr: {result.stderr}")
+        return False
+    
+    print("  Running: npm run build:hero")
+    result = subprocess.run(
+        ["npm", "run", "build:hero"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60
+    )
+    
+    if result.returncode != 0:
+        print(f"  npm run build:hero failed with code {result.returncode}")
+        print(f"  stderr: {result.stderr}")
+        return False
+    
+    if not DATA_FILE.exists():
+        print(f"  Data file not found: {DATA_FILE}")
+        return False
+    
+    try:
+        data = json.loads(DATA_FILE.read_text())
+    except json.JSONDecodeError as e:
+        print(f"  Invalid JSON in profile-data.json: {e}")
+        return False
+    
+    # Verify 4 featured repos
+    if len(data.get("featuredRepos", [])) != 4:
+        print(f"  featuredRepos length: {len(data.get('featuredRepos', []))}, expected 4")
+        return False
+    
+    # Verify no excluded repos
+    excluded = ["shadullahpfp", "secureorbit", "belzo", "belzo-app"]
+    for repo in data.get("featuredRepos", []):
+        title = repo.get("title", "").lower()
+        for excl in excluded:
+            if excl in title:
+                print(f"  Excluded repo '{excl}' found in featuredRepos: {title}")
+                return False
+    
+    return print_gate("3 - Recent Data Pipeline", True)
+
+def audit_svg(svg_path):
+    """Audit SVG for XML validity, size, animations, and forbidden patterns"""
+    if not svg_path.exists():
+        print(f"  File not found: {svg_path}")
+        return False
+    
+    try:
+        content = svg_path.read_text()
+    except Exception as e:
+        print(f"  Could not read {svg_path}: {e}")
+        return False
+    
+    # Check file size
+    size = svg_path.stat().st_size
+    if size < 3000 or size > 150000:
+        print(f"  File size {size} bytes not in range 3000-150000")
+        return False
+    
+    # Check for @keyframes
+    if "@keyframes" not in content:
+        print(f"  Missing @keyframes animation")
+        return False
+    
+    # Check for forbidden patterns
+    forbidden = ['<script', 'javascript:', '<foreignobject', '@import', 'undefined', 'nan', 'null']
+    content_lower = content.lower()
+    for pattern in forbidden:
+        if pattern in content_lower:
+            print(f"  Found forbidden pattern '{pattern}' in {svg_path.name}")
+            return False
+    
+    # Check for external URLs (but allow xmlns namespace)
+    url_matches = re.findall(r'https?://', content)
+    if url_matches:
+        allowed = 'http://www.w3.org/2000/svg'
+        for url_start in [m.start() for m in re.finditer(r'https?://', content)]:
+            context = content[url_start:url_start+len(allowed)+5]
+            if allowed not in context:
+                print(f"  Found external URL in {svg_path.name}")
+                return False
+    
+    # Parse XML
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError as e:
+        print(f"  Invalid XML: {e}")
+        return False
+    
+    # Check root is <svg> with viewBox
+    if root.tag != '{http://www.w3.org/2000/svg}svg' and not root.tag.endswith('}svg'):
+        print(f"  Root element is not <svg>: {root.tag}")
+        return False
+    
+    if 'viewBox' not in root.attrib:
+        print(f"  Missing viewBox attribute")
+        return False
+    
+    return True
+
+def check_distinct_theme_colors():
+    """Verify dark and light SVGs use distinct theme background colors"""
+    try:
+        dark_content = (PROJECT_ROOT / "dist" / "dark" / "hero.svg").read_text()
+        light_content = (PROJECT_ROOT / "dist" / "light" / "hero.svg").read_text()
+        
+        # Check for distinct theme backgrounds
+        if "#0d1117" not in dark_content:
+            print(f"  Dark theme missing dark background color")
+            return False
+        if "#ffffff" not in light_content:
+            print(f"  Light theme missing light background color")
+            return False
+        
+        # Ensure they're not identical
+        if dark_content == light_content:
+            print(f"  Dark and light SVGs are identical (no theme distinction)")
+            return False
+        
+        return True
+    except Exception as e:
+        print(f"  Could not verify theme distinction: {e}")
+        return False
+
+def gate_4_svg_audit():
+    """Gate 4: SVG XML & Camo Safety Audit"""
+    print("\n=== Gate 4: SVG XML & Camo Safety Audit ===")
+    
+    dark_ok = audit_svg(PROJECT_ROOT / "dist" / "dark" / "hero.svg")
+    light_ok = audit_svg(PROJECT_ROOT / "dist" / "light" / "hero.svg")
+    theme_ok = check_distinct_theme_colors()
+    
+    passed = dark_ok and light_ok and theme_ok
+    return print_gate("4 - SVG XML & Camo Safety Audit", passed)
+
+def run_phase1_gates():
+    """Run all Phase 1 gates"""
+    results = []
+    
+    results.append(gate_1_scope_phase1())
+    results.append(gate_2_scaffold())
+    results.append(gate_3_mock())
+    results.append(gate_4_live())
+    results.append(gate_5_secret_scan())
+    results.append(gate_6_verify_git())
+    
+    return results
+
+def run_phase2_gates():
+    """Run all Phase 2 gates"""
+    results = []
+    
+    results.append(gate_1_scope_phase2())
+    results.append(gate_2_legacy_denylist())
+    results.append(gate_3_recent_data_pipeline())
+    results.append(gate_4_svg_audit())
+    results.append(gate_5_secret_scan())
+    results.append(gate_6_verify_git())
+    
+    return results
+
 def main():
     parser = argparse.ArgumentParser(description="Gate Check Script")
-    parser.add_argument("--phase", type=int, default=1, help="Phase number")
+    parser.add_argument("--phase", type=int, default=1, help="Phase number (1 or 2)")
     parser.add_argument("--verify-git", action="store_true", help="Run git verification gate")
     parser.add_argument("--skip-live", action="store_true", help="Skip live fetch gate")
     args = parser.parse_args()
     
     print("=" * 50)
-    print("PHASE 1 GATE CHECK")
+    print(f"PHASE {args.phase} GATE CHECK")
     print("=" * 50)
     
-    results = []
-    
-    # Gate 1: Scope Guard
-    results.append(gate_1_scope())
-    
-    # Gate 2: Scaffold Integrity
-    results.append(gate_2_scaffold())
-    
-    # Gate 3: Mock Pipeline Execution
-    results.append(gate_3_mock())
-    
-    # Gate 4: Live/Fallback Execution (skip if --skip-live)
-    if not args.skip_live:
-        results.append(gate_4_live())
+    if args.phase == 1:
+        results = run_phase1_gates()
+    elif args.phase == 2:
+        results = run_phase2_gates()
     else:
-        print("\n=== Gate 4: SKIPPED ===")
-        results.append(True)
-    
-    # Gate 5: Secret & Privacy Scan
-    results.append(gate_5_secret_scan())
-    
-    # Gate 6: Git Verification (only if --verify-git)
-    if args.verify_git:
-        results.append(gate_6_verify_git())
-    else:
-        print("\n=== Gate 6: SKIPPED (use --verify-git) ===")
-        results.append(True)
+        print(f"Unknown phase: {args.phase}")
+        sys.exit(1)
     
     # Summary
     print("\n" + "=" * 50)

@@ -47,35 +47,38 @@ export const techStack = [
   "Cyber Security"
 ];
 
+// Strict denylist - repos to exclude from featured projects
+export const excludedRepos = ["shadullahpfp", "secureorbit", "belzo", "belzo-app"];
+
 export const featuredProjects = [
   {
-    title: "SecureOrbit",
-    url: "https://secureorbit.online",
-    description: "AI Cybersecurity & Web Vulnerability Scanning SaaS"
-  },
-  {
-    title: "DropList",
-    url: "https://droplist.space",
-    description: "AI E-commerce Catalog & Dropshipping Automation"
-  },
-  {
-    title: "Belzo",
-    url: "https://belzo-app",
-    description: "Full-Stack Mobile App with React Native, Expo & Supabase"
-  },
-  {
-    title: "Open-Source AI Automation",
+    title: "local-clipper",
     url: "https://github.com/shadullahpfp/local-clipper",
-    description: "Instagram Auto-DM Engine"
+    description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)"
+  },
+  {
+    title: "instagram-auto-dm",
+    url: "https://github.com/shadullahpfp/instagram-auto-dm",
+    description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase, Vitest)"
+  },
+  {
+    title: "droplist",
+    url: "https://droplist.space",
+    description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL, Docker)"
+  },
+  {
+    title: "verelli",
+    url: "https://verelli.app",
+    description: "Modern Full-Stack Web Application (Next.js, TypeScript)"
   }
 ];
 
 export const milestones = [
-  { text: "Security audit toolkit integration complete", date: "2024-01-15" },
-  { text: "AI vulnerability scanner MVP launched", date: "2024-02-20" },
-  { text: "DropList automation engine finalized", date: "2024-03-10" },
-  { text: "Belzo app store submission approved", date: "2024-04-05" },
-  { text: "Open-source contributions merged upstream", date: "2024-05-01" }
+  { text: "B.Tech CSE (Cyber Security) '26 completion", date: "2026-05" },
+  { text: "Python Backend Intern (FastAPI/PostgreSQL) - production APIs shipped", date: "2024-08" },
+  { text: "Full-Stack & Growth Engineering - scaling web applications", date: "2024-10" },
+  { text: "Open-Source AI Automation: local-clipper & Auto-DM engine live", date: "2024-12" },
+  { text: "Shipping AI-Native Web & Media Systems - video automation stack", date: "2025-01" }
 ];
 
 export const socials = {

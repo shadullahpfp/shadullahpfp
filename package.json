@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "fetch": "node scripts/fetch-data.mjs",
-    "fetch:mock": "node scripts/fetch-data.mjs --mock"
+    "fetch:mock": "node scripts/fetch-data.mjs --mock",
+    "build:hero": "node scripts/gen-hero.mjs"
+  },
+  "dependencies": {
+    "jimp": "^0.22.0"
   },
   "keywords": [
     "profile",
