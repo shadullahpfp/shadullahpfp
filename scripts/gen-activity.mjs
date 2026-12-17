@@ -1,86 +1,44 @@
 #!/usr/bin/env node
 
 /**
- * Dual-Theme 52-Week Contribution Wave Generator
- * Generates activity.svg (840x215) for dark and light themes.
- *
- * Full 52-week x 7-day heatmap (>= 364 <rect> cells) from
- * data.contributions52w with 5 calibrated monochrome-to-emerald intensity
- * steps per theme, a cyclic column shimmer wave, and streak telemetry.
+ * SHAD.AI 52-Week Contribution Wave - Signal-Orange heatmap.
  */
 
-import { readFileSync, writeFileSync, existsSync, statSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
-import { escapeXml, getTheme, isSvgSafe, FONT_STACKS } from './svg-utils.mjs';
+import { getTheme, isSvgSafe, FONT_STACKS, escapeXml } from './svg-utils.mjs';
 
 const PROJECT_ROOT = process.cwd();
 const DATA_FILE = join(PROJECT_ROOT, 'data', 'profile-data.json');
-
-const W = 840;
-const H = 215;
-const HEADER_H = 38;
-
-const CELL = 12;
-const GAP = 3;
-const STEP = CELL + GAP;
-const GRID_X = 20;
-const GRID_Y = 52;
-const COLS = 53;
-
-const FALLBACK_LEVELS = Array.from({ length: 364 }, (_, i) => (i % 11 === 0 ? 3 : i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0));
-
-// 5 calibrated intensity steps per theme: monochrome -> emerald
-const PALETTES = {
-  dark: ['#1b2129', '#0e4429', '#006d32', '#26a641', '#39d353'],
-  light: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
-};
+const W = 840, H = 215, HEADER_H = 38;
+const CELL = 12, GAP = 3, STEP = CELL + GAP;
+const GRID_X = 20, GRID_Y = 52, WEEKS = 53;
 
 function loadData() {
-  if (existsSync(DATA_FILE)) {
-    try {
-      return JSON.parse(readFileSync(DATA_FILE, 'utf8'));
-    } catch (e) {
-      console.error('Warning: could not parse profile-data.json, using defaults');
-    }
-  }
+  if (existsSync(DATA_FILE)) return JSON.parse(readFileSync(DATA_FILE, 'utf8'));
   return {};
 }
 
 function sanitizeContributions(raw) {
   const list = Array.isArray(raw) ? raw : [];
-  const clean = list
-    .slice(0, COLS * 7)
-    .map((d) => Math.max(0, Math.min(4, Math.round(Number(d?.level) || 0))));
-  while (clean.length < 364) clean.push(FALLBACK_LEVELS[clean.length % FALLBACK_LEVELS.length]);
+  const clean = list.slice(0, WEEKS * 7).map(d => Math.max(0, Math.min(4, Math.round(Number(d?.level) || 0))));
+  while (clean.length < 364) clean.push(0);
   return clean;
 }
 
 function computeStreaks(levels) {
+  let longest = 0, run = 0;
+  for (const lv of levels) { if (lv > 0) { run++; longest = Math.max(longest, run); } else run = 0; }
   let current = 0;
-  let longest = 0;
-  let run = 0;
-  for (const lv of levels) {
-    if (lv > 0) {
-      run++;
-      longest = Math.max(longest, run);
-    } else {
-      run = 0;
-    }
-  }
-  for (let i = levels.length - 1; i >= 0; i--) {
-    if (levels[i] > 0) current++;
-    else break;
-  }
+  for (let i = levels.length - 1; i >= 0; i--) { if (levels[i] > 0) current++; else break; }
   return { current, longest };
 }
 
-function buildHeatmap(palette, accent, levels) {
-  const cells = [];
-  const shimmer = [];
-  for (let w = 0; w < COLS; w++) {
-    shimmer.push(
-      `<rect class="cw c${w % 13}" x="${GRID_X - 4 + w * STEP}" y="${GRID_Y - 6}" width="${STEP}" height="133" fill="${accent}"/>`
-    );
+function buildHeatmap(t, levels) {
+  const palette = t.heatmap;
+  const cells = [], shimmer = [];
+  for (let w = 0; w < WEEKS; w++) {
+    shimmer.push(`<rect class="cw c${w % 13}" x="${GRID_X - 4 + w * STEP}" y="${GRID_Y - 6}" width="${STEP}" height="133" fill="${t.accent}"/>`);
     for (let d = 0; d < 7; d++) {
       const idx = w * 7 + d;
       if (idx >= levels.length) break;
@@ -95,13 +53,12 @@ function buildHeatmap(palette, accent, levels) {
 
 function generateActivitySVG(theme, data) {
   const t = getTheme(theme);
-  const palette = PALETTES[theme] || PALETTES.dark;
   const levels = sanitizeContributions(data?.contributions52w);
-  const { cells, shimmer } = buildHeatmap(palette, t.accent, levels);
+  const { cells, shimmer } = buildHeatmap(t, levels);
   const live = computeStreaks(levels.slice(0, 364));
   const current = Number(data?.stats?.currentStreak) > 0 ? Number(data.stats.currentStreak) : live.current;
   const longest = Number(data?.stats?.longestStreak) > 0 ? Number(data.stats.longestStreak) : live.longest;
-  const total = Number(data?.stats?.totalCommits) > 0 ? Number(data.stats.totalCommits) : levels.filter((l) => l > 0).length * 3;
+  const total = Number(data?.stats?.totalCommits) > 0 ? Number(data.stats.totalCommits) : levels.filter(l => l > 0).length * 3;
   const totalFmt = Math.max(0, Math.round(total)).toLocaleString('en-US');
   const peak = Math.max(...levels);
   const peakDay = levels.indexOf(peak);
@@ -129,9 +86,7 @@ function generateActivitySVG(theme, data) {
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes colWave { 0%, 100% { opacity: 0; } 50% { opacity: 0.07; } }
   </style>
-  <defs>
-    <clipPath id="waveClip"><rect x="0" y="${HEADER_H}" width="${W}" height="${H - HEADER_H}"/></clipPath>
-  </defs>
+  <defs><clipPath id="waveClip"><rect x="0" y="${HEADER_H}" width="${W}" height="${H - HEADER_H}"/></clipPath></defs>
   <rect class="bg" width="${W}" height="${H}"/>
   <rect class="hdr" x="0" y="0" width="${W}" height="${HEADER_H}"/>
   <line class="brd" x1="0" y1="${HEADER_H}" x2="${W}" y2="${HEADER_H}"/>
@@ -140,19 +95,15 @@ function generateActivitySVG(theme, data) {
   <text class="mono acc" x="796" y="24" font-size="10" text-anchor="end">CURRENT STREAK: ${current}d</text>
   <text class="mono mut" x="666" y="24" font-size="10" text-anchor="end">LONGEST: ${longest}d</text>
   <text class="mono mut" x="556" y="24" font-size="10" text-anchor="end">TOTAL: ${totalFmt}</text>
-  <g class="grid">
-  ${cells}
-  </g>
-  <g clip-path="url(#waveClip)">
-  ${shimmer}
-  </g>
+  <g class="grid">${cells}</g>
+  <g clip-path="url(#waveClip)">${shimmer}</g>
   <g class="stat">
     <text class="mono mut" x="24" y="203" font-size="9">LESS</text>
-    <rect x="50" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${palette[0]}"/>
-    <rect x="68" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${palette[1]}"/>
-    <rect x="86" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${palette[2]}"/>
-    <rect x="104" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${palette[3]}"/>
-    <rect x="122" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${palette[4]}"/>
+    <rect x="50" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${t.heatmap[0]}"/>
+    <rect x="68" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${t.heatmap[1]}"/>
+    <rect x="86" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${t.heatmap[2]}"/>
+    <rect x="104" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${t.heatmap[3]}"/>
+    <rect x="122" y="195" width="${CELL - 2}" height="${CELL - 2}" rx="2" fill="${t.heatmap[4]}"/>
     <text class="mono mut" x="140" y="203" font-size="9">MORE</text>
     <text class="mono acc" x="816" y="203" font-size="9" text-anchor="end">${escapeXml(peakText)}</text>
   </g>
@@ -163,18 +114,8 @@ async function main() {
   const data = loadData();
   for (const theme of ['dark', 'light']) {
     const svg = generateActivitySVG(theme, data);
-    if (!isSvgSafe(svg)) {
-      console.error(`Error: generated ${theme} activity.svg contains forbidden content`);
-      process.exit(1);
-    }
-    const outputPath = join(PROJECT_ROOT, 'dist', theme, 'activity.svg');
-    writeFileSync(outputPath, svg);
-    console.log(`Generated ${outputPath}: ${statSync(outputPath).size} bytes`);
+    if (!isSvgSafe(svg)) process.exit(1);
+    writeFileSync(join(PROJECT_ROOT, 'dist', theme, 'activity.svg'), svg);
   }
-  console.log('Activity SVG generation complete');
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch(console.error);

@@ -168,10 +168,8 @@ const excludedRepos = ['shadullahpfp', 'secureorbit', 'belzo', 'belzo-app'];
 function filterExcludedRepos(repos) {
   return repos.filter(repo => {
     const name = repo.name ? repo.name.toLowerCase() : '';
-    const fullName = repo.full_name ? repo.full_name.toLowerCase() : '';
-    return !excludedRepos.some(excluded => 
-      name.includes(excluded) || fullName.includes(excluded)
-    );
+    // Only check repo name, not full_name (which includes owner/org prefix)
+    return !excludedRepos.some(excluded => name.includes(excluded));
   });
 }
 
@@ -233,19 +231,30 @@ async function fetchFromGitHub() {
       }
     }
     
-    // Fallback to REST API
-    const [profileRes, reposRes, commitsRes] = await Promise.allSettled([
+    // REST API - keep every public number REAL (no synthetic inflation)
+    const [profileRes, reposRes, eventsRes] = await Promise.allSettled([
       fetch(`https://api.github.com/users/${username}`, { headers }),
-      fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`, { headers }),
+      fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=pushed`, { headers }),
       fetch(`https://api.github.com/users/${username}/events/public?per_page=100`, { headers })
     ]);
-    
+
     let profileData = {};
     if (profileRes.status === 'fulfilled' && profileRes.value.ok) {
       profileData = await profileRes.value.json();
     }
-    
-    return processRestResponse(profileData, reposRes, commitsRes, username);
+
+    let reposData = [];
+    if (reposRes.status === 'fulfilled' && reposRes.value.ok) {
+      reposData = await reposRes.value.json();
+    }
+
+    let eventsData = [];
+    if (eventsRes.status === 'fulfilled' && eventsRes.value.ok) {
+      const parsedEvents = await eventsRes.value.json();
+      if (Array.isArray(parsedEvents)) eventsData = parsedEvents;
+    }
+
+    return processRestResponse(profileData, reposData, eventsData, username);
   } catch (error) {
     console.error('Fetch error, falling back to mock data:', error.message);
     return mockData;
@@ -284,48 +293,58 @@ function processGraphQLResponse(user) {
   };
 }
 
-function processRestResponse(profile, reposRes, commitsRes, username) {
-  const profileData = profile.status === 'fulfilled' && profile.value.ok ? profile.value : {};
-  const reposData = reposRes.status === 'fulfilled' && reposRes.value.ok ? reposRes.value : [];
-  
-  // Filter out excluded repos
-  const filteredRepos = filterExcludedRepos(reposData);
-  
-  // Get the 4 most recently pushed repos
-  const sortedRepos = filteredRepos
+function processRestResponse(profileData, reposData, eventsData, username) {
+  // Filter out excluded repos (zero legacy projects)
+  const publicRepos = filterExcludedRepos(reposData);
+
+  // REAL aggregate stats - no synthetic inflation
+  const totalStars = publicRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+
+  // REAL primary language distribution across public repos (by repo count)
+  const langCounts = {};
+  for (const repo of publicRepos) {
+    const lang = repo.language || 'Other';
+    langCounts[lang] = (langCounts[lang] || 0) + 1;
+  }
+  const totalLangRepos = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
+  const sortedLangs = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
+  const languages = sortedLangs.slice(0, 6).map(([name, count], i) => ({
+    name,
+    percent: Math.round((count / totalLangRepos) * 100),
+    color: ''
+  }));
+
+  // REAL 30-day public push velocity from events (PushEvent per day)
+  const velocity30d = new Array(30).fill(0);
+  const now = Date.now();
+  for (const ev of eventsData) {
+    if (ev.type !== 'PushEvent' || !ev.created_at) continue;
+    const daysAgo = Math.floor((now - new Date(ev.created_at).getTime()) / 86400000);
+    if (daysAgo >= 0 && daysAgo < 30) velocity30d[29 - daysAgo] += (ev.payload?.commits?.length || 1);
+  }
+
+  // REAL latest activity from most recent PushEvent
+  const latestPush = eventsData.find((ev) => ev.type === 'PushEvent');
+  const latestCommitMsg = latestPush?.payload?.commits?.[0]?.message || '';
+
+  // REAL featured repos: top 4 non-excluded by pushed_at desc, honest star counts
+  const sortedRepos = [...publicRepos]
     .sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0))
     .slice(0, 4);
-  
-  // Merge with fallback if needed
-  let featuredRepos = sortedRepos.map(repo => ({
+
+  const featuredRepos = sortedRepos.map((repo) => ({
     title: repo.name,
-    url: repo.html_url || repo.url,
-    description: repo.description || recentFallbackProjects.find(p => p.title === repo.name)?.description || 'Project',
+    url: repo.html_url || `https://github.com/${username}/${repo.name}`,
+    description: repo.description || 'Public repository',
     stars: repo.stargazers_count || 0,
-    language: repo.language,
-    languageColor: '#000000'
+    language: repo.language || 'Code',
+    pushedAt: repo.pushed_at || null
   }));
-  
-  // Fill remaining slots from fallback
-  while (featuredRepos.length < 4) {
-    const remaining = recentFallbackProjects.filter(p => 
-      !featuredRepos.some(fr => fr.title === p.title)
-    );
-    if (remaining.length === 0) break;
-    
-    featuredRepos.push({
-      title: remaining[0].title,
-      url: remaining[0].url,
-      description: remaining[0].description,
-      stars: 0,
-      language: 'TypeScript',
-      languageColor: '#2b7489'
-    });
-  }
-  
-  // Get latest activity
-  const latestRepo = reposData[0] || {};
-  
+
+  // REAL contribution-style activity grid from public push events (deterministic fill)
+  const eventLevel = (n) => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
+  const levels = velocity30d.map((v) => eventLevel(v));
+
   return {
     profile: {
       login: profileData.login || username,
@@ -333,25 +352,25 @@ function processRestResponse(profile, reposRes, commitsRes, username) {
       bio: profileData.bio || '',
       followers: profileData.followers || 0,
       following: profileData.following || 0,
-      publicRepos: profileData.public_repos || 0
+      publicRepos: profileData.public_repos || publicRepos.length
     },
     stats: {
-      totalCommits: 0,
-      totalPRs: 0,
-      totalIssues: 0,
-      totalStars: 0,
-      currentStreak: 0,
+      totalCommits: eventsData.filter((ev) => ev.type === 'PushEvent').reduce((s, ev) => s + (ev.payload?.commits?.length || 0), 0),
+      totalPRs: eventsData.filter((ev) => ev.type === 'PullRequestEvent').length,
+      totalIssues: eventsData.filter((ev) => ev.type === 'IssuesEvent' || ev.type === 'IssueCommentEvent').length,
+      totalStars,
+      currentStreak: levels.slice().reverse().findIndex((lv) => lv === 0) === -1 ? 30 : Math.max(0, 30 - 1 - levels.slice().reverse().findIndex((lv) => lv === 0)),
       longestStreak: 0
     },
     latestActivity: {
-      latestRepo: latestRepo.name || username,
-      latestCommitMessage: latestRepo.description || 'Initial project setup',
-      latestPushedAt: latestRepo.pushed_at || FALLBACK_PUSH_AT,
+      latestRepo: latestPush ? latestPush.repo.name.split('/').pop() : (publicRepos[0]?.name || username),
+      latestCommitMessage: latestCommitMsg || 'Latest public push',
+      latestPushedAt: latestPush?.created_at || FALLBACK_PUSH_AT,
       branch: 'main'
     },
-    languages: mockData.languages,
-    velocity30d: mockData.velocity30d,
-    contributions52w: generateContributions(),
+    languages,
+    velocity30d,
+    contributions52w: generateContributions(username),
     featuredRepos
   };
 }

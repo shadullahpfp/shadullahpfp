@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="230" viewBox="0 0 840 230">
   <style>
-    .bg { fill: #0d1117; }
-    .hdr { fill: #11161d; }
-    .brd { stroke: #242c37; }
-    .panel { fill: #11161d; stroke: #242c37; }
-    .statBox { fill: #0d1117; stroke: #242c37; }
-    .axis { stroke: #242c37; opacity: 0.8; }
-    .txt { fill: #f0f6fc; }
-    .mut { fill: #8b949e; }
-    .acc { fill: #39d353; }
+    .bg { fill: #0D0E10; }
+    .hdr { fill: #141619; }
+    .brd { stroke: #272A30; }
+    .panel { fill: #141619; stroke: #272A30; }
+    .statBox { fill: #0D0E10; stroke: #272A30; }
+    .axis { stroke: #272A30; opacity: 0.8; }
+    .txt { fill: #F4F3EE; }
+    .mut { fill: #8E9299; }
+    .acc { fill: #FF4D1C; }
     .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
-    .spark { fill: none; stroke: #39d353; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: dashReveal 1.8s ease-out 0.2s forwards; }
+    .spark { fill: none; stroke: #FF4D1C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: dashReveal 1.8s ease-out 0.2s forwards; }
     .areaFill { opacity: 0; animation: fadeIn 1s ease-out 1.5s forwards; }
     .liveDot { animation: livePulse 1.6s ease-in-out infinite; }
     .liveHalo { animation: liveHalo 1.6s ease-in-out infinite; }
@@ -28,8 +28,8 @@
   </style>
   <defs>
     <linearGradient id="velGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#39d353" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#39d353" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FF4D1C" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FF4D1C" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect class="bg" width="840" height="230"/>
@@ -37,83 +37,76 @@
   <line class="brd" x1="0" y1="38" x2="840" y2="38"/>
   <rect x="0.5" y="0.5" width="839" height="229" fill="none" class="brd"/>
   <text class="mono" x="20" y="24" font-size="12.5"><tspan class="acc">//</tspan><tspan class="txt"> SYSTEM TELEMETRY</tspan></text>
-  <rect x="744" y="10" width="76" height="20" rx="10" fill="none" stroke="#39d353" stroke-opacity="0.55"/>
+  <rect x="744" y="10" width="76" height="20" rx="10" fill="none" stroke="#FF4D1C" stroke-opacity="0.55"/>
   <text class="mono acc" x="782" y="24" font-size="10" text-anchor="middle">LIVE FEED</text>
-
   <rect class="panel" x="20" y="48" width="432" height="174" rx="10"/>
-  <circle cx="26" cy="66.5" r="3" fill="#39d353"/>
+  <circle cx="26" cy="66.5" r="3" fill="#FF4D1C"/>
   <text class="mono mut" x="36" y="70" font-size="9.5" letter-spacing="1">COMMIT VELOCITY / 30D</text>
-  <path class="areaFill" d="M 36 94 C 38.3 94.0, 45.2 94.0, 49.8 94 C 54.4 94.0, 59.0 94.0, 63.6 94 C 68.2 94.0, 72.8 94.0, 77.4 94 C 82.0 94.0, 86.6 94.0, 91.2 94 C 95.8 94.0, 100.4 94.0, 105 94 C 109.6 94.0, 114.2 94.0, 118.8 94 C 123.4 94.0, 128.0 94.0, 132.6 94 C 137.2 94.0, 141.7 94.0, 146.3 94 C 150.9 94.0, 155.5 94.0, 160.1 94 C 164.7 94.0, 169.3 94.0, 173.9 94 C 178.5 94.0, 183.1 94.0, 187.7 94 C 192.3 94.0, 196.9 94.0, 201.5 94 C 206.1 94.0, 210.7 94.0, 215.3 94 C 219.9 94.0, 224.5 90.8, 229.1 94 C 233.7 97.2, 238.3 110.1, 242.9 113.3 C 247.5 116.5, 252.1 113.3, 256.7 113.3 C 261.3 113.3, 265.9 113.3, 270.5 113.3 C 275.1 113.3, 279.7 113.3, 284.3 113.3 C 288.9 113.3, 293.5 113.3, 298.1 113.3 C 302.7 113.3, 307.3 113.3, 311.9 113.3 C 316.5 113.3, 321.1 113.3, 325.7 113.3 C 330.3 113.3, 334.8 113.3, 339.4 113.3 C 344.0 113.3, 348.6 113.3, 353.2 113.3 C 357.8 113.3, 362.4 110.1, 367 113.3 C 371.6 116.5, 376.2 129.5, 380.8 132.7 C 385.4 135.9, 390.0 132.7, 394.6 132.7 C 399.2 132.7, 403.8 132.7, 408.4 132.7 C 413.0 132.7, 417.6 132.7, 422.2 132.7 C 426.8 132.7, 433.7 132.7, 436 132.7 L 436 156 L 36 156 Z" fill="url(#velGrad)"/>
-  <path class="spark" d="M 36 94 C 38.3 94.0, 45.2 94.0, 49.8 94 C 54.4 94.0, 59.0 94.0, 63.6 94 C 68.2 94.0, 72.8 94.0, 77.4 94 C 82.0 94.0, 86.6 94.0, 91.2 94 C 95.8 94.0, 100.4 94.0, 105 94 C 109.6 94.0, 114.2 94.0, 118.8 94 C 123.4 94.0, 128.0 94.0, 132.6 94 C 137.2 94.0, 141.7 94.0, 146.3 94 C 150.9 94.0, 155.5 94.0, 160.1 94 C 164.7 94.0, 169.3 94.0, 173.9 94 C 178.5 94.0, 183.1 94.0, 187.7 94 C 192.3 94.0, 196.9 94.0, 201.5 94 C 206.1 94.0, 210.7 94.0, 215.3 94 C 219.9 94.0, 224.5 90.8, 229.1 94 C 233.7 97.2, 238.3 110.1, 242.9 113.3 C 247.5 116.5, 252.1 113.3, 256.7 113.3 C 261.3 113.3, 265.9 113.3, 270.5 113.3 C 275.1 113.3, 279.7 113.3, 284.3 113.3 C 288.9 113.3, 293.5 113.3, 298.1 113.3 C 302.7 113.3, 307.3 113.3, 311.9 113.3 C 316.5 113.3, 321.1 113.3, 325.7 113.3 C 330.3 113.3, 334.8 113.3, 339.4 113.3 C 344.0 113.3, 348.6 113.3, 353.2 113.3 C 357.8 113.3, 362.4 110.1, 367 113.3 C 371.6 116.5, 376.2 129.5, 380.8 132.7 C 385.4 135.9, 390.0 132.7, 394.6 132.7 C 399.2 132.7, 403.8 132.7, 408.4 132.7 C 413.0 132.7, 417.6 132.7, 422.2 132.7 C 426.8 132.7, 433.7 132.7, 436 132.7" pathLength="100"/>
+  <path class="areaFill" d="M 36 152 C 38.3 152.0, 45.2 152.0, 49.8 152 C 54.4 152.0, 59.0 152.0, 63.6 152 C 68.2 152.0, 72.8 152.0, 77.4 152 C 82.0 152.0, 86.6 158.4, 91.2 152 C 95.8 145.6, 100.4 113.3, 105 113.3 C 109.6 113.3, 114.2 145.6, 118.8 152 C 123.4 158.4, 128.0 152.0, 132.6 152 C 137.2 152.0, 141.7 152.0, 146.3 152 C 150.9 152.0, 155.5 152.0, 160.1 152 C 164.7 152.0, 169.3 152.0, 173.9 152 C 178.5 152.0, 183.1 152.0, 187.7 152 C 192.3 152.0, 196.9 152.0, 201.5 152 C 206.1 152.0, 210.7 152.0, 215.3 152 C 219.9 152.0, 224.5 152.0, 229.1 152 C 233.7 152.0, 238.3 152.0, 242.9 152 C 247.5 152.0, 252.1 152.0, 256.7 152 C 261.3 152.0, 265.9 152.0, 270.5 152 C 275.1 152.0, 279.7 152.0, 284.3 152 C 288.9 152.0, 293.5 152.0, 298.1 152 C 302.7 152.0, 307.3 152.0, 311.9 152 C 316.5 152.0, 321.1 152.0, 325.7 152 C 330.3 152.0, 334.8 152.0, 339.4 152 C 344.0 152.0, 348.6 152.0, 353.2 152 C 357.8 152.0, 362.4 152.0, 367 152 C 371.6 152.0, 376.2 152.0, 380.8 152 C 385.4 152.0, 390.0 152.0, 394.6 152 C 399.2 152.0, 403.8 158.4, 408.4 152 C 413.0 145.6, 417.6 123.0, 422.2 113.3 C 426.8 103.6, 433.7 97.2, 436 94 L 436 156 L 36 156 Z" fill="url(#velGrad)"/>
+  <path class="spark" d="M 36 152 C 38.3 152.0, 45.2 152.0, 49.8 152 C 54.4 152.0, 59.0 152.0, 63.6 152 C 68.2 152.0, 72.8 152.0, 77.4 152 C 82.0 152.0, 86.6 158.4, 91.2 152 C 95.8 145.6, 100.4 113.3, 105 113.3 C 109.6 113.3, 114.2 145.6, 118.8 152 C 123.4 158.4, 128.0 152.0, 132.6 152 C 137.2 152.0, 141.7 152.0, 146.3 152 C 150.9 152.0, 155.5 152.0, 160.1 152 C 164.7 152.0, 169.3 152.0, 173.9 152 C 178.5 152.0, 183.1 152.0, 187.7 152 C 192.3 152.0, 196.9 152.0, 201.5 152 C 206.1 152.0, 210.7 152.0, 215.3 152 C 219.9 152.0, 224.5 152.0, 229.1 152 C 233.7 152.0, 238.3 152.0, 242.9 152 C 247.5 152.0, 252.1 152.0, 256.7 152 C 261.3 152.0, 265.9 152.0, 270.5 152 C 275.1 152.0, 279.7 152.0, 284.3 152 C 288.9 152.0, 293.5 152.0, 298.1 152 C 302.7 152.0, 307.3 152.0, 311.9 152 C 316.5 152.0, 321.1 152.0, 325.7 152 C 330.3 152.0, 334.8 152.0, 339.4 152 C 344.0 152.0, 348.6 152.0, 353.2 152 C 357.8 152.0, 362.4 152.0, 367 152 C 371.6 152.0, 376.2 152.0, 380.8 152 C 385.4 152.0, 390.0 152.0, 394.6 152 C 399.2 152.0, 403.8 158.4, 408.4 152 C 413.0 145.6, 417.6 123.0, 422.2 113.3 C 426.8 103.6, 433.7 97.2, 436 94" pathLength="100"/>
   <line class="axis" x1="32" y1="156" x2="436" y2="156"/>
-  <circle class="liveHalo" cx="436" cy="132.7" r="8" fill="#39d353"/>
-  <circle class="liveDot" cx="436" cy="132.7" r="3.5" fill="#39d353"/>
+  <circle class="liveHalo" cx="436" cy="94" r="8" fill="#FF4D1C"/>
+  <circle class="liveDot" cx="436" cy="94" r="3.5" fill="#FF4D1C"/>
   <g class="stat" style="animation-delay: 1.60s">
-      <rect class="statBox" x="36" y="166" width="94" height="40" rx="6"/>
-      <text class="mono mut" x="46" y="181" font-size="8.5" letter-spacing="1">COMMITS</text>
-      <text class="mono txt" x="46" y="199" font-size="14" font-weight="700">8,542</text>
-    </g>
-  <g class="stat" style="animation-delay: 1.72s">
-      <rect class="statBox" x="138" y="166" width="94" height="40" rx="6"/>
-      <text class="mono mut" x="148" y="181" font-size="8.5" letter-spacing="1">PRS</text>
-      <text class="mono txt" x="148" y="199" font-size="14" font-weight="700">234</text>
-    </g>
-  <g class="stat" style="animation-delay: 1.84s">
-      <rect class="statBox" x="240" y="166" width="94" height="40" rx="6"/>
-      <text class="mono mut" x="250" y="181" font-size="8.5" letter-spacing="1">STARS</text>
-      <text class="mono txt" x="250" y="199" font-size="14" font-weight="700">312</text>
-    </g>
-  <g class="stat" style="animation-delay: 1.96s">
-      <rect class="statBox" x="342" y="166" width="94" height="40" rx="6"/>
-      <text class="mono mut" x="352" y="181" font-size="8.5" letter-spacing="1">REPOS</text>
-      <text class="mono txt" x="352" y="199" font-size="14" font-weight="700">42</text>
-    </g>
-
-  <rect class="panel" x="468" y="48" width="352" height="174" rx="10"/>
-  <circle cx="486" cy="66.5" r="3" fill="#39d353"/>
-  <text class="mono mut" x="496" y="70" font-size="9.5" letter-spacing="1">LANGUAGE BREAKDOWN</text>
-  
-  <g class="barWrap">
-    <clipPath id="barClip"><rect x="484" y="82" width="320" height="14" rx="7"/></clipPath>
-    <g clip-path="url(#barClip)">
-    <rect class="seg" style="animation-delay: 0.90s" x="484" y="82" width="112" height="14" fill="#f1e05a"/>
-    <rect class="seg" style="animation-delay: 1.02s" x="596" y="82" width="80" height="14" fill="#2b7489"/>
-    <rect class="seg" style="animation-delay: 1.14s" x="676" y="82" width="64" height="14" fill="#3572A5"/>
-    <rect class="seg" style="animation-delay: 1.26s" x="740" y="82" width="32" height="14" fill="#8957A5"/>
-    <rect class="seg" style="animation-delay: 1.38s" x="772" y="82" width="16" height="14" fill="#384d55"/>
-    <rect class="seg" style="animation-delay: 1.50s" x="788" y="82" width="16" height="14" fill="#563d7c"/>
-    </g>
-    <rect x="484.5" y="82.5" width="319" height="13" rx="6.5" fill="none" class="brd"/>
+    <rect class="statBox" x="36" y="166" width="94" height="40" rx="6"/>
+    <text class="mono mut" x="46" y="181" font-size="8.5" letter-spacing="1">COMMITS</text>
+    <text class="mono txt" x="46" y="199" font-size="14" font-weight="700">0</text>
   </g>
-  <g class="lgd" style="animation-delay: 1.20s">
-      <circle cx="488" cy="116" r="4" fill="#f1e05a"/>
-      <text class="sans txt" x="500" y="120" font-size="11">JavaScript</text>
-      <text class="mono mut" x="634" y="120" font-size="11" text-anchor="end">35%</text>
-    </g>
+  <g class="stat" style="animation-delay: 1.72s">
+    <rect class="statBox" x="138" y="166" width="94" height="40" rx="6"/>
+    <text class="mono mut" x="148" y="181" font-size="8.5" letter-spacing="1">PRS</text>
+    <text class="mono txt" x="148" y="199" font-size="14" font-weight="700">0</text>
+  </g>
+  <g class="stat" style="animation-delay: 1.84s">
+    <rect class="statBox" x="240" y="166" width="94" height="40" rx="6"/>
+    <text class="mono mut" x="250" y="181" font-size="8.5" letter-spacing="1">STARS</text>
+    <text class="mono txt" x="250" y="199" font-size="14" font-weight="700">1</text>
+  </g>
+  <g class="stat" style="animation-delay: 1.96s">
+    <rect class="statBox" x="342" y="166" width="94" height="40" rx="6"/>
+    <text class="mono mut" x="352" y="181" font-size="8.5" letter-spacing="1">REPOS</text>
+    <text class="mono txt" x="352" y="199" font-size="14" font-weight="700">33</text>
+  </g>
+  <rect class="panel" x="468" y="48" width="352" height="174" rx="10"/>
+  <circle cx="486" cy="66.5" r="3" fill="#FF4D1C"/>
+  <text class="mono mut" x="496" y="70" font-size="9.5" letter-spacing="1">LANGUAGE BREAKDOWN</text>
+  <g class="barWrap">
+  <clipPath id="barClip"><rect x="484" y="82" width="320" height="14" rx="7"/></clipPath>
+  <g clip-path="url(#barClip)"><rect class="seg" style="animation-delay: 0.90s" x="484" y="82" width="99.2" height="14" fill="#FF4D1C"/>
+    <rect class="seg" style="animation-delay: 1.02s" x="583.2" y="82" width="70.4" height="14" fill="#F4F3EE"/>
+    <rect class="seg" style="animation-delay: 1.14s" x="653.6" y="82" width="51.2" height="14" fill="#F59E0B"/>
+    <rect class="seg" style="animation-delay: 1.26s" x="704.8" y="82" width="51.2" height="14" fill="#64748B"/>
+    <rect class="seg" style="animation-delay: 1.38s" x="756" y="82" width="28.8" height="14" fill="#94A3B8"/>
+    <rect class="seg" style="animation-delay: 1.50s" x="784.8" y="82" width="9.6" height="14" fill="#C2410C"/></g>
+  <rect x="484.5" y="82.5" width="319" height="13" rx="6.5" fill="none" class="brd"/>
+</g><g class="lgd" style="animation-delay: 1.20s">
+    <circle cx="488" cy="116" r="4" fill="#FF4D1C"/>
+    <text class="sans txt" x="500" y="120" font-size="11">Python</text>
+    <text class="mono mut" x="634" y="120" font-size="11" text-anchor="end">31%</text>
+  </g>
   <g class="lgd" style="animation-delay: 1.28s">
-      <circle cx="658" cy="116" r="4" fill="#2b7489"/>
-      <text class="sans txt" x="670" y="120" font-size="11">TypeScript</text>
-      <text class="mono mut" x="804" y="120" font-size="11" text-anchor="end">25%</text>
-    </g>
+    <circle cx="658" cy="116" r="4" fill="#F4F3EE"/>
+    <text class="sans txt" x="670" y="120" font-size="11">PHP</text>
+    <text class="mono mut" x="804" y="120" font-size="11" text-anchor="end">22%</text>
+  </g>
   <g class="lgd" style="animation-delay: 1.36s">
-      <circle cx="488" cy="142" r="4" fill="#3572A5"/>
-      <text class="sans txt" x="500" y="146" font-size="11">Python</text>
-      <text class="mono mut" x="634" y="146" font-size="11" text-anchor="end">20%</text>
-    </g>
+    <circle cx="488" cy="142" r="4" fill="#F59E0B"/>
+    <text class="sans txt" x="500" y="146" font-size="11">TypeScript</text>
+    <text class="mono mut" x="634" y="146" font-size="11" text-anchor="end">16%</text>
+  </g>
   <g class="lgd" style="animation-delay: 1.44s">
-      <circle cx="658" cy="142" r="4" fill="#8957A5"/>
-      <text class="sans txt" x="670" y="146" font-size="11">Shell</text>
-      <text class="mono mut" x="804" y="146" font-size="11" text-anchor="end">10%</text>
-    </g>
+    <circle cx="658" cy="142" r="4" fill="#64748B"/>
+    <text class="sans txt" x="670" y="146" font-size="11">Other</text>
+    <text class="mono mut" x="804" y="146" font-size="11" text-anchor="end">16%</text>
+  </g>
   <g class="lgd" style="animation-delay: 1.52s">
-      <circle cx="488" cy="168" r="4" fill="#384d55"/>
-      <text class="sans txt" x="500" y="172" font-size="11">Dockerfile</text>
-      <text class="mono mut" x="634" y="172" font-size="11" text-anchor="end">5%</text>
-    </g>
+    <circle cx="488" cy="168" r="4" fill="#94A3B8"/>
+    <text class="sans txt" x="500" y="172" font-size="11">HTML</text>
+    <text class="mono mut" x="634" y="172" font-size="11" text-anchor="end">9%</text>
+  </g>
   <g class="lgd" style="animation-delay: 1.60s">
-      <circle cx="658" cy="168" r="4" fill="#563d7c"/>
-      <text class="sans txt" x="670" y="172" font-size="11">Other</text>
-      <text class="mono mut" x="804" y="172" font-size="11" text-anchor="end">5%</text>
-    </g>
-  <text class="mono mut" x="484" y="198" font-size="9">TOP 6 LANGUAGES / PUBLIC REPOS</text>
+    <circle cx="658" cy="168" r="4" fill="#C2410C"/>
+    <text class="sans txt" x="670" y="172" font-size="11">Shell</text>
+    <text class="mono mut" x="804" y="172" font-size="11" text-anchor="end">3%</text>
+  </g><text class="mono mut" x="484" y="198" font-size="9">TOP 6 LANGUAGES / PUBLIC REPOS</text>
 </svg>

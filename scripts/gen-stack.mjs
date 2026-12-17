@@ -1,73 +1,51 @@
 #!/usr/bin/env node
 
 /**
- * Dual-Theme Core Engineering Stack Generator
- * Generates stack.svg (840x185) for dark and light themes.
- *
- * Auto-lays out the techStack from config/profile.config.mjs into evenly
- * spaced bordered monochrome pill tiles with exact text-fit widths, staggered
- * entrance animation and a slow diagonal ambient highlight shimmer.
+ * SHAD.AI Stack Card - 14 items in 2 symmetric rows of 7.
  */
 
-import { writeFileSync, statSync } from 'fs';
+import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { techStack } from '../config/profile.config.mjs';
-import { escapeXml, truncate, getTheme, isSvgSafe, FONT_STACKS } from './svg-utils.mjs';
+import { getTheme, isSvgSafe, FONT_STACKS, escapeXml, truncate } from './svg-utils.mjs';
 
 const PROJECT_ROOT = process.cwd();
-
-const W = 840;
-const H = 185;
-const HEADER_H = 38;
-
-// Monospace glyph advance estimate for 12px system monospace (~0.61em)
-const CHAR_W = 7.3;
-const PAD_X = 15;
-const TILE_H = 32;
-const GAP_X = 10;
-const GAP_Y = 12;
-const ROW_START = 52;
-const START_X = 20;
-const MAX_X = 820;
-
-const FALLBACK_STACK = ['TypeScript', 'Python', 'Docker', 'Node.js'];
+const W = 840, H = 185, HEADER_H = 38;
+const PAD_X = 15, TILE_H = 32, GAP_X = 8, GAP_Y = 12, ROW_START = 52, START_X = 20, MAX_X = 820;
+const FALLBACK_STACK = ["Python", "TypeScript", "Next.js", "FastAPI", "React", "LLM Agents", "MCP", "PostgreSQL", "Supabase", "Docker", "FFmpeg", "Node.js", "Tailwind", "Git"];
 
 function sanitizeStack() {
-  const list = Array.isArray(techStack) ? techStack : [];
-  const clean = list
-    .filter((s) => typeof s === 'string' && s.trim())
-    .map((s) => truncate(s.trim(), 20))
-    .slice(0, 18);
+  const list = Array.isArray(techStack) ? techStack : FALLBACK_STACK;
+  const clean = list.filter(s => typeof s === 'string' && s.trim()).map(s => truncate(s.trim(), 20)).slice(0, 18);
   return clean.length ? clean : FALLBACK_STACK;
 }
 
 function layoutTiles(items) {
   const tiles = [];
-  let x = START_X;
-  let y = ROW_START;
+  const PER_ROW = 7;
+  const availW = MAX_X - START_X;
+  const maxLabelLen = Math.max(...items.map(l => l.length));
+  const charW = 7.3;
+  const tileW = Math.ceil(maxLabelLen * charW + PAD_X * 2);
+  const totalW = PER_ROW * tileW + (PER_ROW - 1) * GAP_X;
+  const firstX = START_X + Math.max(0, Math.floor((availW - totalW) / 2));
+  let x = firstX, y = ROW_START;
   for (let i = 0; i < items.length; i++) {
-    const label = items[i];
-    const w = Math.ceil(label.length * CHAR_W + PAD_X * 2);
-    if (x + w > MAX_X) {
-      x = START_X;
-      y += TILE_H + GAP_Y;
-    }
-    tiles.push({ label, x, y, w, i });
-    x += w + GAP_X;
+    tiles.push({ label: items[i], x, y, w: tileW, i });
+    x += tileW + GAP_X;
+    if ((i + 1) % PER_ROW === 0) { x = firstX; y += TILE_H + GAP_Y; }
   }
   return tiles;
 }
 
 function buildTiles(tiles) {
-  return tiles
-    .map(({ label, x, y, w, i }) => {
-      const cx = x + w / 2;
-      return `<g class="tile" style="animation-delay: ${(i * 0.06).toFixed(2)}s">
+  return tiles.map(({ label, x, y, w, i }) => {
+    const cx = x + w / 2;
+    return `<g class="tile" style="animation-delay: ${(i * 0.06).toFixed(2)}s">
     <rect class="tileBox" x="${x}" y="${y}" width="${w}" height="${TILE_H}" rx="16"/>
     <text class="mono txt" x="${cx}" y="${y + 20.5}" font-size="12" text-anchor="middle">${escapeXml(label)}</text>
   </g>`;
-    })
-    .join('\n  ');
+  }).join('\n  ');
 }
 
 function generateStackSVG(theme) {
@@ -77,7 +55,6 @@ function generateStackSVG(theme) {
   const pillText = `${items.length} TECHNOLOGIES`;
   const pillW = pillText.length * 6 + 20;
   const pillX = 820 - pillW;
-
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <style>
@@ -120,18 +97,8 @@ function generateStackSVG(theme) {
 async function main() {
   for (const theme of ['dark', 'light']) {
     const svg = generateStackSVG(theme);
-    if (!isSvgSafe(svg)) {
-      console.error(`Error: generated ${theme} stack.svg contains forbidden content`);
-      process.exit(1);
-    }
-    const outputPath = join(PROJECT_ROOT, 'dist', theme, 'stack.svg');
-    writeFileSync(outputPath, svg);
-    console.log(`Generated ${outputPath}: ${statSync(outputPath).size} bytes`);
+    if (!isSvgSafe(svg)) process.exit(1);
+    writeFileSync(join(PROJECT_ROOT, 'dist', theme, 'stack.svg'), svg);
   }
-  console.log('Stack SVG generation complete');
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main().catch(console.error);

@@ -2,6 +2,7 @@
 
 /**
  * Core SVG Utilities for GitHub Camo-safe SVG generation
+ * SHAD.AI brand system: Obsidian + Bone + Signal-Orange
  */
 
 // System typography stacks only - NO external @import fonts
@@ -38,30 +39,51 @@ export function truncate(str, maxLen = 100) {
 }
 
 /**
- * Theme resolver for dark and light palettes
+ * Theme resolver for the SHAD.AI dual-mode palette
  * @param {string} theme - 'dark' or 'light'
  * @returns {Object} Theme colors
  */
 export function getTheme(theme = 'dark') {
   const themes = {
     dark: {
-      bg: "#0d1117",
-      card: "#11161d",
-      border: "#242c37",
-      text: "#f0f6fc",
-      muted: "#8b949e",
-      accent: "#39d353"
+      name: 'dark',
+      bg: "#0D0E10",
+      card: "#141619",
+      cardElevated: "#1B1E23",
+      border: "#272A30",
+      text: "#F4F3EE",
+      muted: "#8E9299",
+      accent: "#FF4D1C",
+      accentSoft: "#FF744D",
+      heatmap: ["#1B1E23", "#4D1E13", "#8C2E16", "#CC3D18", "#FF4D1C"]
     },
     light: {
-      bg: "#ffffff",
-      card: "#f6f8fa",
-      border: "#d0d7de",
-      text: "#1f2328",
-      muted: "#656d76",
-      accent: "#1a7f37"
+      name: 'light',
+      bg: "#FFFFFF",
+      card: "#F7F6F2",
+      cardElevated: "#EFECE4",
+      border: "#E0DDD3",
+      text: "#141414",
+      muted: "#636569",
+      accent: "#FA4616",
+      accentSoft: "#FF6E45",
+      heatmap: ["#ECEAE2", "#FFD2C2", "#FF9B7A", "#FF6B3D", "#FA4616"]
     }
   };
   return themes[theme] || themes.dark;
+}
+
+/**
+ * Warm-contrasted language colors for language bars / dots
+ * @param {string} theme - 'dark' or 'light'
+ * @returns {string[]} Palette of 6 warm colors
+ */
+export function getLanguagePalette(theme = 'dark') {
+  const palettes = {
+    dark: ["#FF4D1C", "#F4F3EE", "#F59E0B", "#64748B", "#94A3B8", "#C2410C"],
+    light: ["#FA4616", "#141414", "#F59E0B", "#64748B", "#94A3B8", "#C2410C"]
+  };
+  return palettes[theme] || palettes.dark;
 }
 
 /**
@@ -71,7 +93,7 @@ export function getTheme(theme = 'dark') {
  */
 export function isSvgSafe(svgContent) {
   if (typeof svgContent !== 'string') return false;
-  
+
   const forbidden = [
     '<script',
     'javascript:',
@@ -81,7 +103,7 @@ export function isSvgSafe(svgContent) {
     'NaN',
     'null'
   ];
-  
+
   // Check for forbidden patterns, but allow xmlns namespace declaration
   const content = svgContent.toLowerCase();
   for (const pattern of forbidden) {
@@ -89,7 +111,7 @@ export function isSvgSafe(svgContent) {
       return false;
     }
   }
-  
+
   // Check for external URLs (http:// or https://) but allow xmlns namespace
   const urlMatches = content.match(/https?:\/\//g);
   if (urlMatches) {
@@ -103,7 +125,7 @@ export function isSvgSafe(svgContent) {
       }
     }
   }
-  
+
   return true;
 }
 
@@ -111,6 +133,7 @@ export default {
   escapeXml,
   truncate,
   getTheme,
+  getLanguagePalette,
   isSvgSafe,
   FONT_STACKS
 };

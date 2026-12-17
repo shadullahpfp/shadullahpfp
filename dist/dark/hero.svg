@@ -1,84 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 230" width="840" height="230">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="230" viewBox="0 0 840 230">
   <style>
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes pulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
-    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
-    @keyframes gridShimmer { 0% { opacity: 0.3; } 50% { opacity: 0.6; } 100% { opacity: 0.3; } }
-    .bg { fill: #0d1117; }
-    .card { fill: #11161d; }
-    .border { stroke: #242c37; }
-    .text { fill: #f0f6fc; }
-    .muted { fill: #8b949e; }
-    .accent { fill: #39d353; }
-    .monospace { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .bg { fill: #0D0E10; }
+    .text { fill: #F4F3EE; }
+    .muted { fill: #8E9299; }
+    .accent { fill: #FF4D1C; }
+    .accentSoft { fill: #FF744D; }
+    .border { stroke: #272A30; }
+    .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
   </style>
   <rect class="bg" width="840" height="230"/>
   
-  <!-- Left Panel: Halftone Matrix / Cyber-Radar -->
-  <g class="accent" style="animation: fadeIn 0.8s ease-out forwards;">
-    <rect x="20" y="20" width="180" height="180" class="card" rx="12" ry="12"/>
-    <circle cx="90" cy="90" r="82" fill="none" class="border"/>
-    <g style="animation: gridShimmer 6s ease-in-out infinite;">
-      <circle cx="90" cy="90" r="30" fill="none" stroke="#39d353" stroke-width="1" opacity="0.200"/>
-    <circle cx="90" cy="90" r="40" fill="none" stroke="#39d353" stroke-width="1" opacity="0.160"/>
-    <circle cx="90" cy="90" r="50" fill="none" stroke="#39d353" stroke-width="1" opacity="0.120"/>
-    <circle cx="90" cy="90" r="60" fill="none" stroke="#39d353" stroke-width="1" opacity="0.080"/>
-    <circle cx="90" cy="90" r="70" fill="none" stroke="#39d353" stroke-width="1" opacity="0.040"/>
-    <line x1="105.0" y1="90.0" x2="150.0" y2="90.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="103.0" y1="97.5" x2="142.0" y2="120.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="97.5" y1="103.0" x2="120.0" y2="142.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="90.0" y1="105.0" x2="90.0" y2="150.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="82.5" y1="103.0" x2="60.0" y2="142.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="77.0" y1="97.5" x2="38.0" y2="120.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="75.0" y1="90.0" x2="30.0" y2="90.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="77.0" y1="82.5" x2="38.0" y2="60.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="82.5" y1="77.0" x2="60.0" y2="38.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="90.0" y1="75.0" x2="90.0" y2="30.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="97.5" y1="77.0" x2="120.0" y2="38.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <line x1="103.0" y1="82.5" x2="142.0" y2="60.0" stroke="#39d353" stroke-width="0.8" opacity="0.4"/>
-    <circle cx="90" cy="90" r="8" fill="#39d353" opacity="0.8"/>
-    </g>
+  <!-- Left: SHAD.AI Emblem -->
+  <g transform="translate(115, 115)">
+    <circle r="90" fill="#141619" class="border" stroke-width="1"/>
+    <circle r="85" fill="none" class="accent" stroke-width="1.5" style="animation: breathe 4s ease-in-out infinite;"/>
+    <!-- Octagonal S -->
+    <path d="M -30 -30 L 10 -30 L 30 -10 L 30 10 L 10 30 L -10 30 L -30 10 Z" fill="none" class="text" stroke-width="3"/>
+    <rect x="15" y="-35" width="10" height="10" class="accent" style="animation: pulse 1.5s ease-in-out infinite;"/>
+    <text y="60" class="mono text" font-size="12" text-anchor="middle" font-weight="700">SHAD.AI</text>
   </g>
-  
-  <!-- Right Panel: Telemetry & Identity -->
-  <g style="animation: fadeIn 1s ease-out 0.3s forwards;" transform="translate(220, 20)">
-    <!-- Status Bar -->
-    <g>
-      <rect x="0" y="0" width="380" height="28" class="card" rx="6" ry="6"/>
-      <circle cx="14" cy="14" r="6" class="accent" style="animation: pulse 2s infinite;"/>
-      <text x="26" y="18" class="text monospace" font-size="12">&#x25CF; ONLINE // TELEMETRY ACTIVE</text>
-      <text x="220" y="18" class="muted" font-size="12">DELHI, IN</text>
-      <text x="374" y="18" class="muted" font-size="12" text-anchor="end">@shadullahpfp</text>
+
+  <!-- Right Panel -->
+  <g transform="translate(236, 0)">
+    <!-- Band 1: Status -->
+    <g transform="translate(0, 32)">
+      <circle r="4" class="accent" style="animation: pulse 1.6s infinite;"/>
+      <text x="12" y="4" class="mono accent" font-size="11" font-weight="700">ONLINE // AI PRODUCT ENGINEERING</text>
+      <text x="580" y="-14" class="mono muted" font-size="11" text-anchor="end">DELHI, IN · @shadullahpfp</text>
     </g>
-    
-    <!-- Hero Typography -->
-    <g y="45">
-      <text x="0" class="text sans" font-size="20" font-weight="700">MOHAMMAD SHADULLAH</text>
-      <text x="0" y="22" class="muted sans" font-size="14">// SUFIYAN</text>
-      <text x="0" y="40" class="muted sans" font-size="13">Full-Stack, AI &amp; Cyber Security Engineer</text>
+    <!-- Band 2: Name -->
+    <text x="0" y="82" class="sans text" font-size="28" font-weight="800">MOHAMMAD SHADULLAH</text>
+    <!-- Band 3: Role -->
+    <text x="0" y="108" class="sans muted" font-size="13">AI Product Engineer · Shipping AI-native products &amp; agentic systems</text>
+    <!-- Band 4: Terminal -->
+    <g transform="translate(0, 126)">
+      <rect width="580" height="32" fill="#141619" rx="6" class="border"/>
+      <text x="12" y="21" class="mono text" font-size="12">$ latest_push &gt; shadullahpfp: Latest public push</text>
+      <rect x="560" y="10" width="8" height="12" class="accent"/>
     </g>
-    
-    <!-- Latest Push Terminal Strip -->
-    <g y="85">
-      <rect x="0" y="0" width="380" height="36" class="card" rx="6" ry="6"/>
-      <rect x="2" y="2" width="376" height="32" class="bg"/>
-      <text x="6" y="20" class="text monospace" font-size="11">&#x3E; shadullahpfp: Update profile configuration ...</text>
-      <circle cx="370" cy="18" r="3" class="accent" style="animation: blink 1.5s step-start infinite;"/>
-    </g>
-    
-    <!-- Micro Metrics Strip -->
-    <g y="125">
-      <rect x="0" y="0" width="380" height="28" class="card" rx="6" ry="6"/>
-      <rect x="4" y="4" width="88" height="20" class="bg" rx="3" ry="3"/>
-      <text x="10" y="18" class="text monospace" font-size="11">REPOS: 42</text>
-      <rect x="98" y="4" width="88" height="20" class="bg" rx="3" ry="3"/>
-      <text x="104" y="18" class="text monospace" font-size="11">STREAK: 12d</text>
-      <rect x="192" y="4" width="92" height="20" class="bg" rx="3" ry="3"/>
-      <text x="198" y="18" class="text monospace" font-size="11">LANG: Jav...</text>
-      <rect x="286" y="4" width="84" height="20" class="bg" rx="3" ry="3"/>
-      <text x="292" y="18" class="text monospace" font-size="11">STATUS: ACTIVE</text>
+    <!-- Band 5: Metrics -->
+    <g transform="translate(0, 172)">
+      <rect width="136" height="32" fill="#141619" rx="6" class="border"/>
+      <text x="10" y="14" class="mono text" font-size="11">REPOS: 33</text>
+      <rect x="148" width="136" height="32" fill="#141619" rx="6" class="border"/>
+      <text x="158" y="24" class="mono text" font-size="11">LANG: Python</text>
+      <rect x="296" width="136" height="32" fill="#141619" rx="6" class="border"/>
+      <text x="306" y="34" class="mono text" font-size="11">FOCUS: AI PROD</text>
+      <rect x="444" width="136" height="32" fill="#141619" rx="6" class="border"/>
+      <text x="454" y="44" class="mono text" font-size="11">STATUS: SHIPPING</text>
     </g>
   </g>
 </svg>

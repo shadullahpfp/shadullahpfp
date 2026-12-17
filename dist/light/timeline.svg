@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="270" viewBox="0 0 840 270">
   <style>
-    .bg { fill: #ffffff; }
-    .hdr { fill: #f6f8fa; }
-    .brd { stroke: #d0d7de; }
-    .txt { fill: #1f2328; }
-    .mut { fill: #656d76; }
-    .acc { fill: #1a7f37; }
-    .pillBox { fill: #ffffff; stroke: #d0d7de; }
+    .bg { fill: #FFFFFF; }
+    .hdr { fill: #F7F6F2; }
+    .brd { stroke: #E0DDD3; }
+    .txt { fill: #141414; }
+    .mut { fill: #636569; }
+    .acc { fill: #FA4616; }
+    .pillBox { fill: #FFFFFF; stroke: #E0DDD3; }
     .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
-    .rail { stroke: #1a7f37; stroke-opacity: 0.35; stroke-width: 2; stroke-dasharray: 5 7; animation: railFlow 1.6s linear infinite; }
-    .branch { fill: none; stroke: #656d76; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.55; }
+    .rail { stroke: #FA4616; stroke-opacity: 0.35; stroke-width: 2; stroke-dasharray: 5 7; animation: railFlow 1.6s linear infinite; }
+    .branch { fill: none; stroke: #636569; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.55; }
     .row { opacity: 0; animation: rowIn 0.6s ease-out both; }
-    .r0 { animation-delay: 0s; }
-    .r1 { animation-delay: 0.25s; }
-    .r2 { animation-delay: 0.5s; }
-    .r3 { animation-delay: 0.75s; }
-    .r4 { animation-delay: 1s; }
+    .r0 { animation-delay: 0s; } .r1 { animation-delay: 0.25s; } .r2 { animation-delay: 0.5s; }
+    .r3 { animation-delay: 0.75s; } .r4 { animation-delay: 1s; }
     .halo { animation: breathe 2.6s ease-in-out infinite; }
     @keyframes railFlow { to { stroke-dashoffset: -12; } }
     @keyframes rowIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
@@ -28,59 +25,54 @@
   <line class="brd" x1="0" y1="42" x2="840" y2="42"/>
   <rect x="0.5" y="0.5" width="839" height="269" fill="none" class="brd"/>
   <text class="mono" x="20" y="26" font-size="12.5"><tspan class="acc">$</tspan><tspan class="txt"> git log --graph --oneline --decorate</tspan></text>
-  <rect x="728" y="11" width="92" height="20" rx="10" fill="none" stroke="#1a7f37" stroke-opacity="0.55"/>
+  <rect x="728" y="11" width="92" height="20" rx="10" fill="none" stroke="#FA4616" stroke-opacity="0.55"/>
   <text class="mono acc" x="774" y="25" font-size="10" text-anchor="middle">HEAD -&gt; main</text>
   <line class="rail" x1="46" y1="58" x2="46" y2="248"/>
   <path class="branch" d="M 46 111 C 78 111, 78 69, 46 69"/>
-  <text class="mono mut" x="74" y="94" font-size="9" opacity="0.8">feature/b-tech-26</text>
-  <g class="row r0">
-    <circle cx="46" cy="69" r="15" fill="none" stroke="#1a7f37" stroke-opacity="0.15" stroke-width="2"/>
-    <circle class="halo" cx="46" cy="69" r="9" fill="#1a7f37" opacity="0.18"/>
-    <circle cx="46" cy="69" r="5.5" fill="#1a7f37"/>
+  <text class="mono mut" x="74" y="94" font-size="9" opacity="0.8">feature/ai-product-eng</text>
+  <g class="row r0"><circle cx="46" cy="69" r="15" fill="none" stroke="#FA4616" stroke-opacity="0.15" stroke-width="2"/>
+    <circle class="halo" cx="46" cy="69" r="9" fill="#FA4616" opacity="0.18"/>
+    <circle cx="46" cy="69" r="5.5" fill="#FA4616"/>
     <text class="mono acc" x="72" y="73" font-size="11" font-weight="700">a7f3c1d</text>
     <rect class="pillBox" x="126" y="60" width="58" height="18" rx="9"/>
-    <text class="mono mut" x="155" y="72.5" font-size="10" text-anchor="middle">2026-05</text>
-    <text class="sans txt" x="204" y="67" font-size="13" font-weight="600">B.Tech CSE (Cyber Security) &apos;26 com...</text>
-    <text class="sans mut" x="204" y="84" font-size="11">commit a7f3c1d pushed to main</text>
+    <text class="mono mut" x="155" y="72.5" font-size="10" text-anchor="middle">2026</text>
+    <text class="sans txt" x="204" y="67" font-size="13" font-weight="600">B.Tech CSE (Cyber Security)</text>
+    <text class="sans mut" x="204" y="84" font-size="11">PSIT Kanpur · Systems &amp; Full-Stack Foundation</text>
   </g>
   <g class="row r1">
-    
-    <circle class="haloStill" cx="46" cy="111" r="9" fill="#1a7f37" opacity="0.12"/>
-    <circle cx="46" cy="111" r="4.5" fill="#1a7f37"/>
+    <circle class="haloStill" cx="46" cy="111" r="9" fill="#FA4616" opacity="0.12"/>
+    <circle cx="46" cy="111" r="4.5" fill="#FA4616"/>
     <text class="mono mut" x="72" y="115" font-size="11">91e4b02</text>
     <rect class="pillBox" x="126" y="102" width="58" height="18" rx="9"/>
-    <text class="mono mut" x="155" y="114.5" font-size="10" text-anchor="middle">2025-01</text>
-    <text class="sans txt" x="204" y="109" font-size="13" font-weight="600">Shipping AI-Native Web &amp; Media Systems</text>
-    <text class="sans mut" x="204" y="126" font-size="11">video automation stack</text>
+    <text class="mono mut" x="155" y="114.5" font-size="10" text-anchor="middle">2026</text>
+    <text class="sans txt" x="204" y="109" font-size="13" font-weight="600">Python Backend Internship</text>
+    <text class="sans mut" x="204" y="126" font-size="11">REST APIs with FastAPI, SQLAlchemy &amp; PostgreSQL</text>
   </g>
   <g class="row r2">
-    
-    <circle class="haloStill" cx="46" cy="153" r="9" fill="#1a7f37" opacity="0.12"/>
-    <circle cx="46" cy="153" r="4.5" fill="#1a7f37"/>
+    <circle class="haloStill" cx="46" cy="153" r="9" fill="#FA4616" opacity="0.12"/>
+    <circle cx="46" cy="153" r="4.5" fill="#FA4616"/>
     <text class="mono mut" x="72" y="157" font-size="11">4c8f7ad</text>
     <rect class="pillBox" x="126" y="144" width="58" height="18" rx="9"/>
-    <text class="mono mut" x="155" y="156.5" font-size="10" text-anchor="middle">2024-12</text>
+    <text class="mono mut" x="155" y="156.5" font-size="10" text-anchor="middle">2026</text>
     <text class="sans txt" x="204" y="151" font-size="13" font-weight="600">Open-Source AI Automation</text>
-    <text class="sans mut" x="204" y="168" font-size="11">local-clipper &amp; Auto-DM engine live</text>
+    <text class="sans mut" x="204" y="168" font-size="11">local-clipper &amp; self-hosted IG Auto-DM engine</text>
   </g>
   <g class="row r3">
-    
-    <circle class="haloStill" cx="46" cy="195" r="9" fill="#1a7f37" opacity="0.12"/>
-    <circle cx="46" cy="195" r="4.5" fill="#1a7f37"/>
+    <circle class="haloStill" cx="46" cy="195" r="9" fill="#FA4616" opacity="0.12"/>
+    <circle cx="46" cy="195" r="4.5" fill="#FA4616"/>
     <text class="mono mut" x="72" y="199" font-size="11">b2d90e6</text>
     <rect class="pillBox" x="126" y="186" width="58" height="18" rx="9"/>
-    <text class="mono mut" x="155" y="198.5" font-size="10" text-anchor="middle">2024-10</text>
-    <text class="sans txt" x="204" y="193" font-size="13" font-weight="600">Full-Stack &amp; Growth Engineering</text>
-    <text class="sans mut" x="204" y="210" font-size="11">scaling web applications</text>
+    <text class="mono mut" x="155" y="198.5" font-size="10" text-anchor="middle">2026</text>
+    <text class="sans txt" x="204" y="193" font-size="13" font-weight="600">Agentic Media &amp; Video Engines</text>
+    <text class="sans mut" x="204" y="210" font-size="11">Automated clipping, Remotion &amp; Hyperframes pi...</text>
   </g>
   <g class="row r4">
-    
-    <circle class="haloStill" cx="46" cy="237" r="9" fill="#1a7f37" opacity="0.12"/>
-    <circle cx="46" cy="237" r="4.5" fill="#1a7f37"/>
+    <circle class="haloStill" cx="46" cy="237" r="9" fill="#FA4616" opacity="0.12"/>
+    <circle cx="46" cy="237" r="4.5" fill="#FA4616"/>
     <text class="mono mut" x="72" y="241" font-size="11">77a1c3f</text>
     <rect class="pillBox" x="126" y="228" width="58" height="18" rx="9"/>
-    <text class="mono mut" x="155" y="240.5" font-size="10" text-anchor="middle">2024-08</text>
-    <text class="sans txt" x="204" y="235" font-size="13" font-weight="600">Python Backend Intern (FastAPI/Post...</text>
-    <text class="sans mut" x="204" y="252" font-size="11">production APIs shipped</text>
+    <text class="mono mut" x="155" y="240.5" font-size="10" text-anchor="middle">2026</text>
+    <text class="sans txt" x="204" y="235" font-size="13" font-weight="600">AI Product Engineer</text>
+    <text class="sans mut" x="204" y="252" font-size="11">Shipping AI-native products &amp; agentic workflows</text>
   </g>
 </svg>
