@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gate Check Script for Phase 1, 2 & 3 Verification
+Gate Check Script for Phase 1, 2, 3, 4, 4.5 & 5 Verification
 Strict hard assertions for loop engineering build
 """
 
@@ -1222,6 +1222,466 @@ def run_phase45_gates():
     return results
 
 
+# ========== PHASE 5 GATES ==========
+
+PHASE5_SVGS = ["hero.svg", "timeline.svg", "telemetry.svg", "stack.svg", "activity.svg",
+               "project-1.svg", "project-2.svg", "project-3.svg", "project-4.svg"]
+
+def check_phase5_svg_set():
+    ok = True
+    for theme_dir in ["dist/dark", "dist/light"]:
+        full_dir = PROJECT_ROOT / theme_dir
+        if not full_dir.exists():
+            print(f"  Missing directory: {theme_dir}")
+            ok = False
+            continue
+        svg_files = [f.name for f in full_dir.glob("*.svg")]
+        if sorted(svg_files) != sorted(PHASE5_SVGS):
+            print(f"  {theme_dir} expected 9 SVGs {sorted(PHASE5_SVGS)}, found: {sorted(svg_files)}")
+            ok = False
+    return ok
+
+def gate_1_workflow_ci_phase5():
+    """Gate 1: Workflow & CI Safety Audit"""
+    print("\n=== Gate 1: Workflow & CI Safety Audit ===")
+    workflow_path = PROJECT_ROOT / ".github" / "workflows" / "update-profile.yml"
+    ok = True
+    
+    if not workflow_path.exists():
+        print("  .github/workflows/update-profile.yml missing")
+        ok = False
+    else:
+        content = workflow_path.read_text()
+        required_elements = [
+            "cron:",
+            "workflow_dispatch:",
+            "contents: write",
+            "secrets.GITHUB_TOKEN",
+            "npm run fetch",
+            "npm run build:all",
+            "gate_check.py --phase 5 --ci",
+            "[skip ci]",
+            "paths:"
+        ]
+        for elem in required_elements:
+            if elem not in content:
+                print(f"  Workflow missing required element: '{elem}'")
+                ok = False
+    
+    # dist/ must NOT be ignored
+    result = subprocess.run(["git", "check-ignore", "dist/dark/hero.svg"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10)
+    if result.returncode == 0:
+        print("  dist/dark/hero.svg IS git-ignored (must be tracked)")
+        ok = False
+    
+    # All 18 SVGs exist
+    if not check_phase5_svg_set():
+        ok = False
+    
+    return print_gate("1 - Workflow & CI Safety Audit", ok)
+
+def gate_2_pinned_projects_denylist_socials():
+    """Gate 2: Exact Pinned Projects, Denylist & Socials Audit"""
+    print("\n=== Gate 2: Exact Pinned Projects, Denylist & Socials Audit ===")
+    ok = True
+    
+    # Check featuredRepos in data/profile-data.json
+    if DATA_FILE.exists():
+        data = json.loads(DATA_FILE.read_text())
+        featured = data.get("featuredRepos", [])
+        if len(featured) != 4:
+            print(f"  featuredRepos length: {len(featured)}, expected 4")
+            ok = False
+        else:
+            expected_names = ["clipper", "verelli", "droplist", "ig-automation-open-source"]
+            actual_names = [r.get("title", "") for r in featured]
+            if actual_names != expected_names:
+                print(f"  featuredRepos names mismatch: expected {expected_names}, got {actual_names}")
+                ok = False
+    else:
+        print("  data/profile-data.json missing")
+        ok = False
+    
+    # Denylist scan (expanded for Phase 5)
+    denylist = ["secureorbit", "belzo", "signaldesk-ai", "team-task-manager", "linkedin.com"]
+    scan_dirs = [PROJECT_ROOT / "config", PROJECT_ROOT / "scripts", PROJECT_ROOT / "dist"]
+    for scan_dir in scan_dirs:
+        if not scan_dir.exists(): continue
+        for file_path in scan_dir.rglob("*"):
+            if file_path.is_file() and file_path.suffix in ['.mjs','.js','.json','.py','.md','.txt','.svg','.html']:
+                if file_path.name == "gate_check.py": continue
+                try:
+                    content = file_path.read_text().lower()
+                    if file_path.name in ["profile.config.mjs", "fetch-data.mjs"]:
+                        lines = content.split('\n')
+                        filtered = []
+                        for l in lines:
+                            if 'excludedrepos' in l.lower(): continue
+                            stripped = l.strip()
+                            if stripped.startswith('//') and any(term in l for term in ['secureorbit', 'belzo', 'signaldesk-ai', 'team-task-manager']): continue
+                            filtered.append(l)
+                        content = '\n'.join(filtered)
+                    for term in denylist:
+                        if term in content:
+                            print(f"  Found forbidden term '{term}' in {file_path.relative_to(PROJECT_ROOT)}")
+                            ok = False
+                except Exception: continue
+    for extra in [PROJECT_ROOT / "README.md", PROJECT_ROOT / "preview.html", DATA_FILE]:
+        if extra.exists():
+            try:
+                content = extra.read_text().lower()
+                for term in denylist:
+                    if term in content:
+                        print(f"  Found forbidden term '{term}' in {extra.relative_to(PROJECT_ROOT)}")
+                        ok = False
+            except Exception: pass
+    
+    # Social links in README.md
+    readme_path = PROJECT_ROOT / "README.md"
+    if readme_path.exists():
+        readme = readme_path.read_text()
+        required_links = [
+            "https://github.com/shadullahpfp",
+            "https://www.instagram.com/shad.ai_/",
+            "https://www.youtube.com/@shad.ai-1"
+        ]
+        for link in required_links:
+            if link not in readme:
+                print(f"  README missing required social link: {link}")
+                ok = False
+    else:
+        print("  README.md missing")
+        ok = False
+    
+    return print_gate("2 - Exact Pinned Projects, Denylist & Socials Audit", ok)
+
+def gate_3_brand_pipeline_phase5(ci_mode=False):
+    """Gate 3: Brand Theme, Real Pipeline & Determinism"""
+    print("\n=== Gate 3: Brand Theme, Real Pipeline & Determinism ===")
+    
+    if not ci_mode:
+        # Run full pipeline
+        for label, cmd_args in [("npm run fetch", ["run", "fetch"]), ("npm run build:all", ["run", "build:all"])]:
+            print(f"  Running: {label}")
+            result = subprocess.run(["npm"] + cmd_args, cwd=PROJECT_ROOT,
+                capture_output=True, text=True, timeout=180)
+            if result.returncode != 0:
+                print(f"  {label} failed with code {result.returncode}")
+                if result.stderr: print(f"  stderr: {result.stderr.strip()[:800]}")
+                return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        
+        # Determinism check
+        before = snapshot_svg_bytes()
+        print("  Running: npm run build:all (determinism check)")
+        result = subprocess.run(["npm", "run", "build:all"], cwd=PROJECT_ROOT,
+            capture_output=True, text=True, timeout=180)
+        if result.returncode != 0:
+            print("  second build:all failed")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        after = snapshot_svg_bytes()
+        if before != after:
+            changed = [k for k in before if before[k] != after.get(k)]
+            print(f"  Non-deterministic output: {changed[:5]}")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        print("  Determinism verified: byte-identical rebuild")
+    else:
+        # In CI mode, validate existing artifacts
+        print("  CI mode: validating existing artifacts")
+        for theme in ["dark", "light"]:
+            for svg_name in PHASE5_SVGS:
+                svg_path = PROJECT_ROOT / "dist" / theme / svg_name
+                if not svg_path.exists():
+                    print(f"  Missing SVG: {theme}/{svg_name}")
+                    return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+    
+    # Theme checks
+    for theme in ["dark", "light"]:
+        for svg_name in PHASE5_SVGS:
+            svg_path = PROJECT_ROOT / "dist" / theme / svg_name
+            if svg_path.exists():
+                content = svg_path.read_text().lower()
+                for gh in GREEN_HEX_LEGACY:
+                    if gh in content:
+                        print(f"  LEGACY GREEN HEX '{gh}' found in {theme}/{svg_name}")
+                        return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+                required = DARK_ACCENT if theme == "dark" else LIGHT_ACCENT
+                if required not in content:
+                    print(f"  Missing signal-orange accent '{required}' in {theme}/{svg_name}")
+                    return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+    
+    # Fake data check
+    if DATA_FILE.exists():
+        data = json.loads(DATA_FILE.read_text())
+        if data.get("stats", {}).get("totalCommits") == 8542:
+            print("  FAKE totalCommits=8542 detected in profile-data.json (should be real)")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        if data.get("stats", {}).get("totalStars") == 312:
+            print("  FAKE totalStars=312 detected in profile-data.json (should be real)")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        if data.get("profile", {}).get("publicRepos") == 42:
+            print("  FAKE publicRepos=42 detected in profile-data.json (should be real)")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        if data.get("profile", {}).get("followers") == 150:
+            print("  FAKE followers=150 detected in profile-data.json (should be real)")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+        if data.get("stats", {}).get("totalPRs") == 234:
+            print("  FAKE totalPRs=234 detected in profile-data.json (should be real)")
+            return print_gate("3 - Brand Theme, Real Pipeline & Determinism", False)
+    
+    return print_gate("3 - Brand Theme, Real Pipeline & Determinism", True)
+
+# True 2D Bounding-Box Overlap Check for hero.svg
+def compute_text_bbox(elem, tx=0, ty=0):
+    """Compute approximate bounding box for a text element"""
+    cur_tx, cur_ty = tx, ty
+    if elem.tag.endswith('}g') or elem.tag == 'g':
+        transform = elem.attrib.get('transform', '')
+        m = re.search(r'translate\s*\(\s*([-\d.]+)\s*[, ]\s*([-\d.]+)', transform)
+        if m:
+            cur_tx += float(m.group(1))
+            cur_ty += float(m.group(2))
+    
+    bboxes = []
+    if elem.tag.endswith('}text') or elem.tag == 'text':
+        try:
+            x = float(elem.attrib.get('x', '0')) + cur_tx
+            y = float(elem.attrib.get('y', '0')) + cur_ty
+            font_size = float(elem.attrib.get('font-size', '12'))
+            text_content = elem.text or ''
+            text_anchor = elem.attrib.get('text-anchor', 'start')
+            
+            # Approximate width: 0.62 * font_size * char_count (monospace-ish)
+            char_width = font_size * 0.62
+            width = len(text_content) * char_width
+            height = font_size
+            
+            if text_anchor == 'middle':
+                x_min = x - width / 2
+                x_max = x + width / 2
+            elif text_anchor == 'end':
+                x_min = x - width
+                x_max = x
+            else:  # start
+                x_min = x
+                x_max = x + width
+            
+            y_min = y - height * 0.8  # text extends above baseline
+            y_max = y + height * 0.2  # text extends slightly below
+            
+            bboxes.append((x_min, x_max, y_min, y_max))
+        except:
+            pass
+    
+    for child in elem:
+        bboxes.extend(compute_text_bbox(child, cur_tx, cur_ty))
+    
+    return bboxes
+
+def check_hero_2d_overlap(svg_path):
+    """True 2D bounding box overlap check + baseline alignment assertion"""
+    if not svg_path.exists(): return False
+    content = svg_path.read_text()
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError: return False
+    
+    # Get all text bounding boxes
+    all_bboxes = compute_text_bbox(root)
+    
+    # Check for 2D overlaps (both X and Y overlap)
+    for i in range(len(all_bboxes)):
+        for j in range(i+1, len(all_bboxes)):
+            xi_min, xi_max, yi_min, yi_max = all_bboxes[i]
+            xj_min, xj_max, yj_min, yj_max = all_bboxes[j]
+            
+            # Check X overlap
+            x_overlap = not (xi_max <= xj_min or xj_max <= xi_min)
+            # Check Y overlap
+            y_overlap = not (yi_max <= yj_min or yj_max <= yi_min)
+            
+            if x_overlap and y_overlap:
+                print(f"  hero.svg: 2D bounding box overlap detected between text elements")
+                return False
+    
+    # Check bounds
+    for x_min, x_max, y_min, y_max in all_bboxes:
+        if x_min < 0 or x_max > 840:
+            print(f"  hero.svg: text extends outside viewBox 0..840 (x={x_min:.0f}..{x_max:.0f})")
+            return False
+    
+    # Baseline Alignment Assertion: Band 1 texts (y~38) and Band 5 texts (y~194)
+    # Collect texts in Band 1 (y ~ 32-44) and Band 5 (y ~ 172-204)
+    band1_texts = []
+    band5_texts = []
+    
+    def collect_bands(elem, tx=0, ty=0):
+        cur_tx, cur_ty = tx, ty
+        if elem.tag.endswith('}g') or elem.tag == 'g':
+            transform = elem.attrib.get('transform', '')
+            m = re.search(r'translate\s*\(\s*([-\d.]+)\s*[, ]\s*([-\d.]+)', transform)
+            if m:
+                cur_tx += float(m.group(1))
+                cur_ty += float(m.group(2))
+        
+        if elem.tag.endswith('}text') or elem.tag == 'text':
+            try:
+                y = float(elem.attrib.get('y', '0')) + cur_ty
+                if 30 <= y <= 48:  # Band 1 area
+                    band1_texts.append(y)
+                elif 190 <= y <= 210:  # Band 5 area (pill texts)
+                    band5_texts.append(y)
+            except:
+                pass
+        
+        for child in elem:
+            collect_bands(child, cur_tx, cur_ty)
+    
+    collect_bands(root)
+    
+    # Band 1: both texts should share same baseline (allow 1px tolerance)
+    if len(band1_texts) >= 2:
+        for i in range(1, len(band1_texts)):
+            if abs(band1_texts[i] - band1_texts[0]) > 1:
+                print(f"  hero.svg Band 1: texts not aligned on same baseline (y={band1_texts})")
+                return False
+    
+    # Band 5: all 4 metric texts should share same baseline (allow 1px tolerance)
+    if len(band5_texts) >= 2:
+        for i in range(1, len(band5_texts)):
+            if abs(band5_texts[i] - band5_texts[0]) > 1:
+                print(f"  hero.svg Band 5: metric texts not aligned on same baseline (y={band5_texts})")
+                return False
+    
+    return True
+
+def audit_svg_phase5(svg_path):
+    """Phase 5 per-file SVG audit"""
+    if not svg_path.exists():
+        print(f"  File not found: {svg_path}")
+        return False
+    content = svg_path.read_text()
+    lo, hi = (2500, 150000) if not svg_path.name.startswith("project-") else (1800, 150000)
+    size = svg_path.stat().st_size
+    if not (lo < size < hi):
+        print(f"  {svg_path.name}: size {size} not in ({lo}, {hi})")
+        return False
+    if "@keyframes" not in content:
+        print(f"  {svg_path.name}: missing @keyframes")
+        return False
+    forbidden = ["<script", "javascript:", "<foreignobject", "@import", "undefined", "nan", "null"]
+    content_lower = content.lower()
+    for pattern in forbidden:
+        if pattern in content_lower:
+            print(f"  {svg_path.name}: forbidden pattern '{pattern}'")
+            return False
+    stripped = re.sub(r'https?://www\.w3\.org/2000/svg', '', content)
+    if "http://" in stripped or "https://" in stripped:
+        print(f"  {svg_path.name}: external URL found")
+        return False
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError as e:
+        print(f"  {svg_path.name}: invalid XML: {e}")
+        return False
+    if not root.tag.endswith("}svg") and root.tag != "svg":
+        print(f"  {svg_path.name}: root not <svg>: {root.tag}")
+        return False
+    if "viewBox" not in root.attrib:
+        print(f"  {svg_path.name}: missing viewBox")
+        return False
+    return True
+
+def gate_4_svg_audit_phase5():
+    """Gate 4: 18-SVG XML, Camo Safety & True 2D Bounding-Box Overlap + Alignment Check"""
+    print("\n=== Gate 4: 18-SVG XML, Camo Safety & True 2D Bounding-Box Overlap + Alignment Check ===")
+    all_ok = True
+    for svg_name in PHASE5_SVGS:
+        dark_path = PROJECT_ROOT / "dist" / "dark" / svg_name
+        light_path = PROJECT_ROOT / "dist" / "light" / svg_name
+        dark_ok = audit_svg_phase5(dark_path)
+        light_ok = audit_svg_phase5(light_path)
+        try:
+            distinct = dark_path.read_text() != light_path.read_text()
+            if not distinct:
+                print(f"  {svg_name}: dark == light (no theme distinction)")
+                all_ok = False
+        except Exception: distinct = False
+        if svg_name == "hero.svg":
+            if not check_hero_2d_overlap(dark_path): all_ok = False; print(f"  -> hero.svg dark FAILED 2D overlap/alignment")
+            if not check_hero_2d_overlap(light_path): all_ok = False; print(f"  -> hero.svg light FAILED 2D overlap/alignment")
+        if not (dark_ok and light_ok and distinct):
+            all_ok = False
+            print(f"  -> {svg_name} FAILED basic audit")
+        else:
+            print(f"  {svg_name}: dark+light OK, themes distinct, 2D overlap/alignment OK")
+    return print_gate("4 - 18-SVG XML, Camo Safety & True 2D Bounding-Box Overlap + Alignment Check", all_ok)
+
+def gate_5_readme_phase5():
+    """Gate 5: README Integrity, Clickability & Privacy Scan"""
+    print("\n=== Gate 5: README Integrity, Clickability & Privacy Scan ===")
+    readme_path = PROJECT_ROOT / "README.md"
+    if not readme_path.exists():
+        print("  README.md missing")
+        return print_gate("5 - README Integrity, Clickability & Privacy Scan", False)
+    readme = readme_path.read_text()
+    ok = True
+    
+    # Zero JS tokens
+    js_tokens = ["function ", "const ", "let ", "entries.push", "=>", "${", "return "]
+    for tok in js_tokens:
+        if tok in readme:
+            print(f"  LEAKED JS TOKEN '{tok.strip()}' found in README.md")
+            ok = False
+    
+    if "shields.io" in readme:
+        print("  shields.io URL found in README.md (must be removed)")
+        ok = False
+    
+    if re.search(r'href="#"', readme):
+        print("  README contains dead href='#' links")
+        ok = False
+    
+    # 9 dark/light picture pairs
+    dark_count = readme.count("prefers-color-scheme: dark")
+    light_count = readme.count("prefers-color-scheme: light")
+    if dark_count < 9 or light_count < 9:
+        print(f"  prefers-color-scheme coverage insufficient (dark: {dark_count}, light: {light_count}, need 9)")
+        ok = False
+    
+    # All referenced SVGs exist
+    for ref in re.findall(r'\./dist/[A-Za-z0-9/_.\-]+\.svg', readme):
+        target = PROJECT_ROOT / ref
+        if not target.exists():
+            print(f"  README references missing file: {ref}")
+            ok = False
+    
+    # 4 project cards with correct GitHub links
+    expected_projects = ["clipper", "verelli", "droplist", "ig-automation-open-source"]
+    for proj in expected_projects:
+        pattern = rf'<a href="https://github\.com/shadullahpfp/{proj}"[^>]*>\s*<picture>[\s\S]*?project-\d\.svg[\s\S]*?</picture>\s*</a>'
+        if not re.search(pattern, readme):
+            print(f"  Project card for '{proj}' missing or not linked correctly")
+            ok = False
+    
+    # Secrets scan
+    if not scan_for_secrets(): ok = False
+    
+    return print_gate("5 - README Integrity, Clickability & Privacy Scan", ok)
+
+def run_phase5_gates(ci_mode=False):
+    results = []
+    results.append(gate_1_workflow_ci_phase5())
+    results.append(gate_2_pinned_projects_denylist_socials())
+    results.append(gate_3_brand_pipeline_phase5(ci_mode))
+    results.append(gate_4_svg_audit_phase5())
+    results.append(gate_5_readme_phase5())
+    results.append(gate_6_verify_git())
+    return results
+
+
+# ========== PHASE 1-2 GATES ==========
+
 def check_svg_files_phase2():
     """Phase 2 Gate 1: Verify ONLY hero.svg exists in dist/dark/ and dist/light/"""
     dark_dir = PROJECT_ROOT / "dist" / "dark"
@@ -1496,9 +1956,10 @@ VERIFY_GIT_MODE = False
 
 def main():
     parser = argparse.ArgumentParser(description="Gate Check Script")
-    parser.add_argument("--phase", type=float, default=1, help="Phase number (1, 2, 3, 4 or 4.5)")
+    parser.add_argument("--phase", type=float, default=1, help="Phase number (1, 2, 3, 4, 4.5 or 5)")
     parser.add_argument("--verify-git", action="store_true", help="Run git verification gate")
     parser.add_argument("--skip-live", action="store_true", help="Skip live fetch gate")
+    parser.add_argument("--ci", action="store_true", help="CI mode: skip fetch/build, validate existing artifacts")
     args = parser.parse_args()
     global VERIFY_GIT_MODE
     VERIFY_GIT_MODE = args.verify_git
@@ -1517,6 +1978,8 @@ def main():
         results = run_phase4_gates()
     elif args.phase == 4.5:
         results = run_phase45_gates()
+    elif args.phase == 5:
+        results = run_phase5_gates(ci_mode=args.ci)
     else:
         print(f"Unknown phase: {args.phase}")
         sys.exit(1)

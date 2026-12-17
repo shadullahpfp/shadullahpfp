@@ -52,11 +52,11 @@ function generateHeroSVG(theme, data) {
 
   <!-- Right Panel -->
   <g transform="translate(236, 0)">
-    <!-- Band 1: Status -->
+    <!-- Band 1: Status (y=38 baseline for both texts) -->
     <g transform="translate(0, 32)">
       <circle r="4" class="accent" style="animation: pulse 1.6s infinite;"/>
-      <text x="12" y="4" class="mono accent" font-size="11" font-weight="700">ONLINE // AI PRODUCT ENGINEERING</text>
-      <text x="580" y="-14" class="mono muted" font-size="11" text-anchor="end">DELHI, IN · @shadullahpfp</text>
+      <text x="12" y="6" class="mono accent" font-size="11" font-weight="700">ONLINE // AI PRODUCT ENGINEERING</text>
+      <text x="580" y="6" class="mono muted" font-size="11" text-anchor="end">DELHI, IN · @shadullahpfp</text>
     </g>
     <!-- Band 2: Name -->
     <text x="0" y="82" class="sans text" font-size="28" font-weight="800">MOHAMMAD SHADULLAH</text>
@@ -68,16 +68,20 @@ function generateHeroSVG(theme, data) {
       <text x="12" y="21" class="mono text" font-size="12">$ latest_push &gt; ${repo}: ${commit}</text>
       <rect x="560" y="10" width="8" height="12" class="accent"/>
     </g>
-    <!-- Band 5: Metrics -->
+    <!-- Band 5: Metrics (all pills at y=174, all texts centered at y=194) -->
     <g transform="translate(0, 172)">
+      <!-- Pill 1: REPOS (x=0..136) -->
       <rect width="136" height="32" fill="${t.card}" rx="6" class="border"/>
-      <text x="10" y="14" class="mono text" font-size="11">REPOS: ${data.profile.publicRepos}</text>
+      <text x="68" y="22" class="mono text" font-size="11" text-anchor="middle">REPOS: ${data.profile.publicRepos}</text>
+      <!-- Pill 2: TOP LANG (x=148..284) -->
       <rect x="148" width="136" height="32" fill="${t.card}" rx="6" class="border"/>
-      <text x="158" y="24" class="mono text" font-size="11">LANG: ${topLang}</text>
+      <text x="216" y="22" class="mono text" font-size="11" text-anchor="middle">TOP LANG: ${topLang}</text>
+      <!-- Pill 3: FOCUS (x=296..432) -->
       <rect x="296" width="136" height="32" fill="${t.card}" rx="6" class="border"/>
-      <text x="306" y="34" class="mono text" font-size="11">FOCUS: AI PROD</text>
+      <text x="364" y="22" class="mono text" font-size="11" text-anchor="middle">FOCUS: AI PROD</text>
+      <!-- Pill 4: STATUS (x=444..580) -->
       <rect x="444" width="136" height="32" fill="${t.card}" rx="6" class="border"/>
-      <text x="454" y="44" class="mono text" font-size="11">STATUS: SHIPPING</text>
+      <text x="512" y="22" class="mono text" font-size="11" text-anchor="middle">STATUS: SHIPPING</text>
     </g>
   </g>
 </svg>`;

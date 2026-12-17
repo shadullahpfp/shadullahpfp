@@ -62,7 +62,27 @@ export const techStack = [
 ];
 
 // Strict denylist - repos to exclude from featured projects (zero legacy projects)
-export const excludedRepos = ["shadullahpfp", "secureorbit", "belzo", "belzo-app"];
+export const excludedRepos = ["shadullahpfp", "secureorbit", "belzo", "belzo-app", "signaldesk-ai", "team-task-manager"];
+
+// Explicit ordered pinned repositories for featured projects (exactly 4)
+export const pinnedRepos = [
+  {
+    slug: "clipper",
+    description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)"
+  },
+  {
+    slug: "verelli",
+    description: "AI Startup Idea Validator & Full-Stack Web App (Next.js, TypeScript)"
+  },
+  {
+    slug: "droplist",
+    description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL)"
+  },
+  {
+    slug: "ig-automation-open-source",
+    description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase)"
+  }
+];
 
 export const milestones = [
   { tag: "2026", title: "AI Product Engineer", subtitle: "Shipping AI-native products & agentic workflows" },
@@ -74,6 +94,7 @@ export const milestones = [
 
 export const socials = {
   github: "https://github.com/shadullahpfp",
-  linkedin: "https://www.linkedin.com/in/mohammad-shadullah-5ab6a127a/",
+  instagram: "https://www.instagram.com/shad.ai_/",
+  youtube: "https://www.youtube.com/@shad.ai-1",
   leetcode: "https://leetcode.com/u/Shadullah_26/"
 };

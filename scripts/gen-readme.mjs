@@ -59,7 +59,8 @@ function buildSocialStrip() {
   const entries = [];
   if (isValidUrl(socials?.github)) entries.push(`[GitHub](${socials.github})`);
   else if (profile?.username) entries.push(`[GitHub](https://github.com/${profile.username})`);
-  if (isValidUrl(socials?.linkedin)) entries.push(`[LinkedIn](${socials.linkedin})`);
+  if (isValidUrl(socials?.instagram)) entries.push(`[Instagram](${socials.instagram})`);
+  if (isValidUrl(socials?.youtube)) entries.push(`[YouTube](${socials.youtube})`);
   if (isValidUrl(socials?.leetcode)) entries.push(`[LeetCode](${socials.leetcode})`);
   if (entries.length === 0) return '';
   return `## Connect\n\n${entries.join(' &nbsp;•&nbsp; ')}`;

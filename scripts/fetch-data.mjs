@@ -7,6 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { join } from 'path';
+import { excludedRepos, pinnedRepos, socials, profile } from '../config/profile.config.mjs';
 
 const MOCK_MODE = process.argv.includes('--mock');
 const OUTPUT_PATH = join(process.cwd(), 'data', 'profile-data.json');
@@ -16,36 +17,12 @@ const OUTPUT_PATH = join(process.cwd(), 'data', 'profile-data.json');
 const TODAY_KEY = new Date().toISOString().split('T')[0];
 const FALLBACK_PUSH_AT = `${TODAY_KEY}T10:30:00Z`;
 
-// Recent fallback projects
-const recentFallbackProjects = [
-  {
-    title: "local-clipper",
-    url: "https://github.com/shadullahpfp/local-clipper",
-    description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)"
-  },
-  {
-    title: "instagram-auto-dm",
-    url: "https://github.com/shadullahpfp/instagram-auto-dm",
-    description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase, Vitest)"
-  },
-  {
-    title: "droplist",
-    url: "https://droplist.space",
-    description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL, Docker)"
-  },
-  {
-    title: "verelli",
-    url: "https://verelli.app",
-    description: "Modern Full-Stack Web Application (Next.js, TypeScript)"
-  }
-];
-
 // Mock data for testing
 const mockData = {
   profile: {
     login: "shadullahpfp",
     name: "Mohammad Shadullah",
-    bio: "Full-Stack, AI & Cyber Security Engineer",
+    bio: "AI Product Engineer",
     followers: 150,
     following: 89,
     publicRepos: 42
@@ -76,33 +53,33 @@ const mockData = {
   contributions52w: generateContributions(),
   featuredRepos: [
     {
-      title: "local-clipper",
-      url: "https://github.com/shadullahpfp/local-clipper",
+      title: "clipper",
+      url: "https://github.com/shadullahpfp/clipper",
       description: "Local AI Video Clipping Autopilot (Python, FFmpeg, YouTube Shorts automation)",
       stars: 89,
       language: "Python",
       languageColor: "#3572A5"
     },
     {
-      title: "instagram-auto-dm",
-      url: "https://github.com/shadullahpfp/instagram-auto-dm",
-      description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase, Vitest)",
+      title: "verelli",
+      url: "https://github.com/shadullahpfp/verelli",
+      description: "AI Startup Idea Validator & Full-Stack Web App (Next.js, TypeScript)",
       stars: 56,
       language: "TypeScript",
       languageColor: "#2b7489"
     },
     {
       title: "droplist",
-      url: "https://droplist.space",
+      url: "https://github.com/shadullahpfp/droplist",
       description: "AI E-Commerce Catalog & Dropshipping Automation (FastAPI, Next.js, PostgreSQL, Docker)",
       stars: 34,
       language: "Python",
       languageColor: "#3572A5"
     },
     {
-      title: "verelli",
-      url: "https://verelli.app",
-      description: "Modern Full-Stack Web Application (Next.js, TypeScript)",
+      title: "ig-automation-open-source",
+      url: "https://github.com/shadullahpfp/ig-automation-open-source",
+      description: "Self-Hosted Instagram Comment-to-DM Engine (Next.js, Supabase)",
       stars: 28,
       language: "TypeScript",
       languageColor: "#2b7489"
@@ -159,9 +136,6 @@ function generateContributions(username = 'shadullahpfp') {
   return contributions;
 }
 
-// Excluded repos from Phase 1 (legacy projects)
-const excludedRepos = ['shadullahpfp', 'secureorbit', 'belzo', 'belzo-app'];
-
 /**
  * Filter out excluded repos from a list
  */
@@ -169,13 +143,57 @@ function filterExcludedRepos(repos) {
   return repos.filter(repo => {
     const name = repo.name ? repo.name.toLowerCase() : '';
     // Only check repo name, not full_name (which includes owner/org prefix)
-    return !excludedRepos.some(excluded => name.includes(excluded));
+    return !excludedRepos.some(excluded => name.includes(excluded.toLowerCase()));
   });
+}
+
+/**
+ * Build featuredRepos from pinnedRepos list, matching against live GitHub repos
+ * Exact order from pinnedRepos, with real GitHub data where available
+ */
+function buildPinnedFeaturedRepos(liveRepos) {
+  const featuredRepos = [];
+  const repoMap = new Map();
+  
+  // Build lookup map of live repos by name (case-insensitive)
+  for (const repo of liveRepos) {
+    repoMap.set(repo.name.toLowerCase(), repo);
+  }
+
+  for (const pinned of pinnedRepos) {
+    const liveRepo = repoMap.get(pinned.slug.toLowerCase());
+    
+    if (liveRepo) {
+      // Use real GitHub data
+      featuredRepos.push({
+        title: liveRepo.name,
+        url: liveRepo.html_url || `https://github.com/${profile.username}/${liveRepo.name}`,
+        description: liveRepo.description && liveRepo.description.trim() !== '' 
+          ? liveRepo.description 
+          : pinned.description,
+        stars: liveRepo.stargazers_count || 0,
+        language: liveRepo.language || 'Code',
+        pushedAt: liveRepo.pushed_at || null
+      });
+    } else {
+      // Fallback to config entry with stars: 0
+      featuredRepos.push({
+        title: pinned.slug,
+        url: `https://github.com/${profile.username}/${pinned.slug}`,
+        description: pinned.description,
+        stars: 0,
+        language: 'Code',
+        pushedAt: null
+      });
+    }
+  }
+
+  return featuredRepos;
 }
 
 async function fetchFromGitHub() {
   const token = process.env.GITHUB_TOKEN;
-  const username = 'shadullahpfp';
+  const username = profile.username;
   
   try {
     const headers = token ? { 'Authorization': `token ${token}` } : {};
@@ -208,6 +226,24 @@ async function fetchFromGitHub() {
                     color
                   }
                 }
+              }
+              totalCommitContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              totalIssueContributions
+              totalRepositoriesWithContributedCommits
+            }
+            repositories(first: 100, orderBy: {field: PUSHED_AT, direction: DESC}) {
+              nodes {
+                name
+                description
+                stargazerCount
+                primaryLanguage {
+                  name
+                  color
+                }
+                pushedAt
+                url
               }
             }
           }
@@ -262,7 +298,82 @@ async function fetchFromGitHub() {
 }
 
 function processGraphQLResponse(user) {
-  // Simplified processing - would need more work for full data
+  // Extract real stats from GraphQL
+  const calendar = user.contributionsCollection?.contributionCalendar;
+  const totalContributions = calendar?.totalContributions || 0;
+  const weeks = calendar?.weeks || [];
+  
+  // Build 52-week contribution grid from GraphQL
+  const contributions52w = [];
+  for (const week of weeks) {
+    for (const day of week.contributionDays || []) {
+      contributions52w.push({
+        date: day.date,
+        count: day.contributionCount,
+        level: day.contributionCount === 0 ? 0 : day.contributionCount <= 2 ? 1 : day.contributionCount <= 5 ? 2 : day.contributionCount <= 10 ? 3 : 4
+      });
+    }
+  }
+  
+  // Pad to at least 364 days
+  while (contributions52w.length < 364) {
+    contributions52w.unshift({ date: '', count: 0, level: 0 });
+  }
+  
+  // Calculate streaks from GraphQL data
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let tempStreak = 0;
+  
+  for (let i = contributions52w.length - 1; i >= 0; i--) {
+    if (contributions52w[i].count > 0) {
+      tempStreak++;
+      if (i === contributions52w.length - 1) currentStreak = tempStreak;
+    } else {
+      longestStreak = Math.max(longestStreak, tempStreak);
+      if (i === contributions52w.length - 1) currentStreak = 0;
+      tempStreak = 0;
+    }
+  }
+  longestStreak = Math.max(longestStreak, tempStreak);
+  
+  // Velocity30d from last 30 days of contributions
+  const velocity30d = contributions52w.slice(-30).map(d => d.count);
+  
+  // Build repo list from GraphQL nodes
+  const reposData = (user.repositories?.nodes || []).map(node => ({
+    name: node.name,
+    description: node.description,
+    stargazers_count: node.stargazerCount,
+    language: node.primaryLanguage?.name || null,
+    pushed_at: node.pushedAt,
+    html_url: node.url
+  }));
+
+  // Filter excluded repos from GraphQL data
+  const publicRepos = filterExcludedRepos(reposData);
+  
+  // Build featured repos from pinned list
+  const featuredRepos = buildPinnedFeaturedRepos(publicRepos);
+  
+  // Language distribution from GraphQL repos
+  const langCounts = {};
+  for (const repo of publicRepos) {
+    const lang = repo.language || 'Other';
+    langCounts[lang] = (langCounts[lang] || 0) + 1;
+  }
+  const totalLangRepos = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
+  const sortedLangs = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
+  const languages = sortedLangs.slice(0, 6).map(([name, count], i) => ({
+    name,
+    percent: Math.round((count / totalLangRepos) * 100),
+    color: ''
+  }));
+
+  // Latest activity from most recently pushed repo
+  const sortedRepos = [...publicRepos].sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0));
+  const latestPushRepo = sortedRepos[0];
+  
   return {
     profile: {
       login: user.login,
@@ -273,23 +384,23 @@ function processGraphQLResponse(user) {
       publicRepos: user.repositories.totalCount
     },
     stats: {
-      totalCommits: user.contributionsCollection?.contributionCalendar?.totalContributions || 0,
-      totalPRs: 0,
-      totalIssues: 0,
-      totalStars: 0,
-      currentStreak: 0,
-      longestStreak: 0
+      totalCommits: user.contributionsCollection?.totalCommitContributions || totalContributions,
+      totalPRs: user.contributionsCollection?.totalPullRequestContributions || 0,
+      totalIssues: user.contributionsCollection?.totalIssueContributions || 0,
+      totalStars: publicRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0),
+      currentStreak,
+      longestStreak
     },
     latestActivity: {
-      latestRepo: user.login,
+      latestRepo: latestPushRepo?.name || user.login,
       latestCommitMessage: "",
-      latestPushedAt: FALLBACK_PUSH_AT,
+      latestPushedAt: latestPushRepo?.pushed_at || FALLBACK_PUSH_AT,
       branch: "main"
     },
-    languages: mockData.languages,
-    velocity30d: mockData.velocity30d,
-    contributions52w: generateContributions(),
-    featuredRepos: mockData.featuredRepos
+    languages,
+    velocity30d,
+    contributions52w,
+    featuredRepos
   };
 }
 
@@ -327,19 +438,8 @@ function processRestResponse(profileData, reposData, eventsData, username) {
   const latestPush = eventsData.find((ev) => ev.type === 'PushEvent');
   const latestCommitMsg = latestPush?.payload?.commits?.[0]?.message || '';
 
-  // REAL featured repos: top 4 non-excluded by pushed_at desc, honest star counts
-  const sortedRepos = [...publicRepos]
-    .sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0))
-    .slice(0, 4);
-
-  const featuredRepos = sortedRepos.map((repo) => ({
-    title: repo.name,
-    url: repo.html_url || `https://github.com/${username}/${repo.name}`,
-    description: repo.description || 'Public repository',
-    stars: repo.stargazers_count || 0,
-    language: repo.language || 'Code',
-    pushedAt: repo.pushed_at || null
-  }));
+  // REAL featured repos: use pinnedRepos list order with real data where available
+  const featuredRepos = buildPinnedFeaturedRepos(publicRepos);
 
   // REAL contribution-style activity grid from public push events (deterministic fill)
   const eventLevel = (n) => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);

@@ -49,19 +49,19 @@
       </a>
     </td></tr>
   <tr><td align="center">
-      <a href="https://github.com/shadullahpfp/signaldesk-ai">
+      <a href="https://github.com/shadullahpfp/droplist">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="./dist/dark/project-3.svg" />
           <source media="(prefers-color-scheme: light)" srcset="./dist/light/project-3.svg" />
-          <img alt="signaldesk-ai" src="./dist/dark/project-3.svg" width="412" />
+          <img alt="droplist" src="./dist/dark/project-3.svg" width="412" />
         </picture>
       </a>
     </td><td align="center">
-      <a href="https://github.com/shadullahpfp/Team-Task-Manager">
+      <a href="https://github.com/shadullahpfp/ig-automation-open-source">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="./dist/dark/project-4.svg" />
           <source media="(prefers-color-scheme: light)" srcset="./dist/light/project-4.svg" />
-          <img alt="Team-Task-Manager" src="./dist/dark/project-4.svg" width="412" />
+          <img alt="ig-automation-open-source" src="./dist/dark/project-4.svg" width="412" />
         </picture>
       </a>
     </td></tr>
@@ -73,6 +73,6 @@
 
 ## Connect
 
-[GitHub](https://github.com/shadullahpfp) &nbsp;•&nbsp; [LinkedIn](https://www.linkedin.com/in/mohammad-shadullah-5ab6a127a/) &nbsp;•&nbsp; [LeetCode](https://leetcode.com/u/Shadullah_26/)
+[GitHub](https://github.com/shadullahpfp) &nbsp;•&nbsp; [Instagram](https://www.instagram.com/shad.ai_/) &nbsp;•&nbsp; [YouTube](https://www.youtube.com/@shad.ai-1) &nbsp;•&nbsp; [LeetCode](https://leetcode.com/u/Shadullah_26/)
 
 </div>
